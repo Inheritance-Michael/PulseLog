@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.example.pulselog"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -61,6 +63,12 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":core:ui"))
+    implementation(project(":feature:dashboard"))
+    implementation(project(":feature:journal"))
+    implementation(project(":feature:insights"))
+    implementation(libs.androidx.navigation.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

@@ -4,44 +4,39 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.pulselog.ui.theme.StockmarkettrackerTheme
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
+import com.example.pulselog.core.ui.theme.PulseLogTheme
+import com.example.pulselog.feature.dashboard.navigation.DashboardRoute
+import com.example.pulselog.feature.dashboard.navigation.dashboardScreen
+import com.example.pulselog.feature.insights.navigation.insightsScreen
+import com.example.pulselog.feature.insights.navigation.navigateToInsights
+import com.example.pulselog.feature.journal.navigation.journalScreen
+import com.example.pulselog.feature.journal.navigation.navigateToJournal
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            StockmarkettrackerTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+            PulseLogTheme(dynamicColor = false) {
+                val navController = rememberNavController()
+                NavHost(
+                    navController = navController,
+                    startDestination = DashboardRoute
+                ) {
+                    dashboardScreen(
+                        onNavigateToJournal = { navController.navigateToJournal() },
+                        onNavigateToInsights = { navController.navigateToInsights() }
+                    )
+                    journalScreen(
+                        onBackClick = { navController.popBackStack() }
+                    )
+                    insightsScreen(
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    StockmarkettrackerTheme {
-        Greeting("Android")
     }
 }
