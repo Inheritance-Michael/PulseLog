@@ -1,6 +1,6 @@
 package com.example.pulselog.core.database.repository
 
-import com.example.pulselog.core.model.Habit
+import com.example.pulselog.core.model.models.Habit
 import kotlinx.coroutines.flow.Flow
 
 interface HabitRepository {

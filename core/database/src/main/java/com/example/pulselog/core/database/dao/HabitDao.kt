@@ -1,5 +1,6 @@
 package com.example.pulselog.core.database.dao
 
+import android.service.autofill.Validators.and
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -11,18 +12,24 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HabitDao {
-    @Query("SELECT * FROM habits ORDER BY createdAtEpochMilli DESC")
-    fun getAllHabits(): Flow<List<HabitEntity>>
+    @Query("SELECT * FROM habits WHERE archived_at is NULL and deleted_at is NULL ORDER BY sort_order,created_at")
+    fun observeActive(): Flow<List<HabitEntity>>
+
+    @Query("SELECT * FROM habits WHERE archived_at IS NOT NULL AND deleted_at IS NULL ORDER BY archived_at DESC")
+    suspend fun observeArchive(): Flow<List<HabitEntity>>
 
     @Query("SELECT * FROM habits WHERE id = :id")
-    suspend fun getHabitById(id: String): HabitEntity?
+    suspend fun getById(id: String): HabitEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertHabit(habit: HabitEntity)
+    @Query("UPDATE habits SET archived_at = :at, archived_note = :note WHERE id = :id")
+    suspend fun archive(id: String, at: Long, note: String?)
+
+    @Query("UPDATE habits SET archived_at = NULL, archived_note = NULL WHERE id = :id")
+    suspend fun restore(id: String)
 
     @Update
-    suspend fun updateHabit(habit: HabitEntity)
+    suspend fun upsertHabit(habit: HabitEntity)
 
-    @Delete
-    suspend fun deleteHabit(habit: HabitEntity)
+    @Query("UPDATE habits SET deleted_at = :at WHERE id = :id")
+    suspend fun softDelete(id: String, at: Long)
 }

@@ -1,6 +1,6 @@
 package com.example.pulselog.core.ai
 
-import com.example.pulselog.core.model.Habit
+import com.example.pulselog.core.model.models.Habit
 import com.example.pulselog.core.model.JournalEntry
 import com.example.pulselog.core.model.WeeklyInsight
 import java.time.LocalDate
