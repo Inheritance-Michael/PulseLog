@@ -1,0 +1,32 @@
+package com.example.pulselog.core.database.repository
+
+import com.example.pulselog.core.database.dao.JournalDao
+import com.example.pulselog.core.database.mapper.toDomain
+import com.example.pulselog.core.database.mapper.toEntity
+import com.example.pulselog.core.database.mapper.toTagEntities
+import com.example.pulselog.core.model.models.JournalEntry
+import com.example.pulselog.core.model.repository.JournalRepository
+import java.time.LocalDate
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+class JournalRepositoryImpl @Inject constructor(
+    private val dao: JournalDao,
+) : JournalRepository {
+
+    override fun observeEntries(tag: String?) =
+        (if (tag == null) dao.observeAll() else dao.observeByTag(tag))
+            .map { list -> list.map { it.toDomain() } }
+
+    override fun observeTags() = dao.observeAllTags()
+
+    override fun observeDaySummaries(from: LocalDate, to: LocalDate) =
+        dao.observeDayMoods(from.toEpochDay(), to.toEpochDay())
+            .map { list -> list.map { it.toDomain() } }
+
+    override suspend fun save(entry: JournalEntry) =
+        dao.save(entry.toEntity(), entry.toTagEntities())
+
+    override suspend fun delete(id: String) =
+        dao.deleteById(id)
+}

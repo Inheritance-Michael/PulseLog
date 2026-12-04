@@ -1,6 +1,6 @@
 package com.example.pulselog.feature.insights.state
 
-import com.example.pulselog.core.model.WeeklyInsight
+import com.example.pulselog.core.model.models.WeeklyInsight
 
 sealed interface InsightsUiState {
     object Loading : InsightsUiState

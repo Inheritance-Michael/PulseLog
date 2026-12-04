@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface HabitLogDao {
     @Query("SELECT * FROM habit_logs WHERE epoch_day = :epochDay")
-    fun observeLogsDay(epochDay: Long): Flow<List<HabitLogEntity>>
+    fun observeLogsForDay(epochDay: Long): Flow<List<HabitLogEntity>>
 
     @Query("SELECT * FROM habit_logs WHERE epoch_day BETWEEN :from AND :to")
     fun observeLogsBetween(from: Long, to: Long): Flow<List<HabitLogEntity>>

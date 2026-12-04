@@ -35,6 +35,9 @@ abstract class JournalDao {
     """)
     abstract fun observeDayMoods(from: Long, to: Long): Flow<List<DayMood>>
 
+    @Query("DELETE FROM journal_entries WHERE id = :id")
+    abstract suspend fun deleteById(id: String)
+
     @Upsert
     protected abstract suspend fun upsertEntry(entry: JournalEntryEntity)
     @Insert protected abstract suspend fun insertTags(tags: List<JournalTagEntity>)

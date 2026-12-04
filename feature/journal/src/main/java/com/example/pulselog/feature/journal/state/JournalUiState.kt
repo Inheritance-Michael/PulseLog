@@ -1,6 +1,6 @@
 package com.example.pulselog.feature.journal.state
 
-import com.example.pulselog.core.model.JournalEntry
+import com.example.pulselog.core.model.models.JournalEntry
 import com.example.pulselog.core.model.MoodScore
 
 sealed interface JournalUiState {

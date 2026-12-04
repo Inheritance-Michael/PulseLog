@@ -9,4 +9,5 @@ java {
 
 dependencies {
     // Pure Kotlin domain models (Zero Android dependencies)
+    implementation(libs.kotlinx.coroutines.core)
 }

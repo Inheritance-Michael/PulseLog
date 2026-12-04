@@ -1,4 +1,4 @@
-package com.example.pulselog.core.model.service
+package com.example.pulselog.core.database.service
 
 import com.example.pulselog.core.model.models.Streak
 import java.time.LocalDate

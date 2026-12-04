@@ -1,8 +1,8 @@
 package com.example.pulselog.core.ai
 
-import com.example.pulselog.core.model.models.Habit
-import com.example.pulselog.core.model.JournalEntry
-import com.example.pulselog.core.model.WeeklyInsight
+import com.example.pulselog.core.model.models.HabitWithProgress
+import com.example.pulselog.core.model.models.JournalEntry
+import com.example.pulselog.core.model.models.WeeklyInsight
 import java.time.LocalDate
 import java.util.UUID
 
@@ -12,18 +12,18 @@ import java.util.UUID
 class FallbackInsightGenerator : InsightGenerator {
 
     override suspend fun generateWeeklyInsight(
-        habits: List<Habit>,
+        habits: List<HabitWithProgress>,
         journalEntries: List<JournalEntry>
     ): WeeklyInsight {
         val now = LocalDate.now()
         val start = now.minusDays(7)
 
-        val completedHabitsCount = habits.count { it.isCompletedToday }
-        val topHabit = habits.maxByOrNull { it.currentStreak }
+        val completedHabitsCount = habits.count { it.isCompleted }
+        val topHabit = habits.maxByOrNull { it.streak.current }
 
         val summary = when {
             habits.isEmpty() -> "Start tracking your first habit to unlock personalized insights."
-            completedHabitsCount > 0 -> "Great momentum today! You kept up with your habits including ${topHabit?.title ?: "your daily goals"}."
+            completedHabitsCount > 0 -> "Great momentum today! You kept up with your habits including ${topHabit?.habit?.title ?: "your daily goals"}."
             else -> "Every new day is a fresh opportunity to build lasting consistency."
         }
 
@@ -34,7 +34,7 @@ class FallbackInsightGenerator : InsightGenerator {
             summaryText = summary,
             motivationalQuote = "Consistency is the DNA of mastery.",
             generatedByAi = false,
-            topHabitName = topHabit?.title
+            topHabitName = topHabit?.habit?.title
         )
     }
 }
