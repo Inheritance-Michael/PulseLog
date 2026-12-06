@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.pulselog.core.database.service.FrequencyType
-import com.example.pulselog.core.model.service.HabitCategory
+import com.example.pulselog.core.model.util.HabitCategory
 
 @Entity(tableName = "habits", indices = [Index("sort_order")])
 data class HabitEntity(

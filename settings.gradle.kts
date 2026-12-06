@@ -32,4 +32,4 @@ include(":feature:dashboard")
 include(":feature:journal")
 include(":feature:insights")
 include(":widget")
- 
+include(":core:domain")

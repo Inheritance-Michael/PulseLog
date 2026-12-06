@@ -1,6 +1,6 @@
 package com.example.pulselog.core.model.models
 
-import com.example.pulselog.core.model.service.MoodScore
+import com.example.pulselog.core.model.util.MoodScore
 import java.time.Instant
 import java.time.LocalDate
 

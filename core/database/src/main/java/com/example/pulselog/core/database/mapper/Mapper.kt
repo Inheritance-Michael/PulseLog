@@ -12,8 +12,8 @@ import com.example.pulselog.core.model.models.Habit
 import com.example.pulselog.core.model.models.HabitLog
 import com.example.pulselog.core.model.models.JournalDaySummary
 import com.example.pulselog.core.model.models.JournalEntry
-import com.example.pulselog.core.model.service.Frequency
-import com.example.pulselog.core.model.service.MoodScore
+import com.example.pulselog.core.model.util.Frequency
+import com.example.pulselog.core.model.util.MoodScore
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate

@@ -1,7 +1,7 @@
 package com.example.pulselog.core.model.models
 
-import com.example.pulselog.core.model.service.Frequency
-import com.example.pulselog.core.model.service.HabitCategory
+import com.example.pulselog.core.model.util.Frequency
+import com.example.pulselog.core.model.util.HabitCategory
 import java.time.Instant
 
 /**

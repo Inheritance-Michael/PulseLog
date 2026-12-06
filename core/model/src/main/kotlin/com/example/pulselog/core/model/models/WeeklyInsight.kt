@@ -1,9 +1,8 @@
 package com.example.pulselog.core.model.models
 
-import com.example.pulselog.core.model.service.InsightSource
+import com.example.pulselog.core.model.util.insight.InsightSource
 import java.time.Instant
 import java.time.LocalDate
-import java.time.Period
 
 data class WeeklyInsight(
     val periodStart: LocalDate,
