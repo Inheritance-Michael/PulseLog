@@ -25,10 +25,12 @@ ksp {
 }
 
 dependencies {
+    implementation(project(":core:domain"))
     implementation(project(":core:model"))
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.javax.inject)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.ktx)
 }

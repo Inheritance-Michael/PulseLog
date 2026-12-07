@@ -3,7 +3,7 @@ package com.example.pulselog.core.database.entity
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.example.pulselog.core.model.util.insight.InsightSource
+import com.example.pulselog.core.model.insight.InsightSource
 
 @Entity(tableName = "weekly_insights")
 data class WeeklyInsightEntity(

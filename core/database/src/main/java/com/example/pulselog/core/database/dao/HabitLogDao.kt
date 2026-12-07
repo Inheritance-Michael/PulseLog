@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.pulselog.core.database.entity.HabitLogEntity
-import com.example.pulselog.core.database.service.CompletedDay
+import com.example.pulselog.core.database.projection.CompletedDay
 import kotlinx.coroutines.flow.Flow
 
 @Dao

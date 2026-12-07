@@ -4,16 +4,19 @@ import com.example.pulselog.core.database.entity.HabitEntity
 import com.example.pulselog.core.database.entity.HabitLogEntity
 import com.example.pulselog.core.database.entity.JournalEntryEntity
 import com.example.pulselog.core.database.entity.JournalTagEntity
+import com.example.pulselog.core.database.entity.WeeklyInsightEntity
 import com.example.pulselog.core.database.entity.relationship.JournalEntryWithTags
-import com.example.pulselog.core.database.service.DayMood
+import com.example.pulselog.core.database.projection.DayMood
 import com.example.pulselog.core.database.service.FrequencyType
-import com.example.pulselog.core.model.models.Goal
-import com.example.pulselog.core.model.models.Habit
-import com.example.pulselog.core.model.models.HabitLog
-import com.example.pulselog.core.model.models.JournalDaySummary
-import com.example.pulselog.core.model.models.JournalEntry
-import com.example.pulselog.core.model.util.Frequency
-import com.example.pulselog.core.model.util.MoodScore
+import com.example.pulselog.core.model.habit.Frequency
+import com.example.pulselog.core.model.habit.Goal
+import com.example.pulselog.core.model.habit.Habit
+import com.example.pulselog.core.model.habit.HabitLog
+import com.example.pulselog.core.model.insight.WeeklyInsight
+import com.example.pulselog.core.model.journal.JournalDaySummary
+import com.example.pulselog.core.model.journal.JournalEntry
+import com.example.pulselog.core.model.journal.MoodScore
+import kotlinx.serialization.json.Json
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -81,6 +84,30 @@ internal fun JournalEntry.toEntity() = JournalEntryEntity(
     createdAt = createdAt.toEpochMilli(),
     epochDay = date.toEpochDay(),
 )
+
+internal fun WeeklyInsightEntity.toDomain() = WeeklyInsight(
+    periodStart = LocalDate.ofEpochDay(periodStart),
+    periodEnd = LocalDate.ofEpochDay(periodEnd),
+    summaryText = summary,
+    keyTrends = decodeList(trendsJson),
+    actionItems = decodeList(actionsJson),
+    source = source,
+    generatedAt = Instant.ofEpochMilli(generatedAt),
+)
+
+internal fun WeeklyInsight.toEntity() = WeeklyInsightEntity(
+    periodEnd = periodEnd.toEpochDay(),
+    periodStart = periodStart.toEpochDay(),
+    summary = summaryText,
+    trendsJson = json.encodeToString(keyTrends),
+    actionsJson = json.encodeToString(actionItems),
+    source = source,
+    generatedAt = generatedAt.toEpochMilli(),
+)
+
+private val json = Json
+private fun decodeList(raw: String) =
+    runCatching { json.decodeFromString<List<String>>(raw) }.getOrDefault(emptyList())
 
 internal fun JournalEntry.toTagEntities() = tags.map { JournalTagEntity(entryId = id, tag = it) }
 

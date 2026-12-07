@@ -1,6 +1,6 @@
 package com.example.pulselog.feature.dashboard.state
 
-import com.example.pulselog.core.model.models.Habit
+import com.example.pulselog.core.model.habit.Habit
 
 sealed interface DashboardUiState {
     object Loading : DashboardUiState

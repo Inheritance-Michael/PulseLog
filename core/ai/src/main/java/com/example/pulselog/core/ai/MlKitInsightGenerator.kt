@@ -1,8 +1,8 @@
 package com.example.pulselog.core.ai
 
-import com.example.pulselog.core.model.models.HabitWithProgress
-import com.example.pulselog.core.model.models.JournalEntry
-import com.example.pulselog.core.model.models.WeeklyInsight
+import com.example.pulselog.core.model.habit.HabitWithProgress
+import com.example.pulselog.core.model.insight.WeeklyInsight
+import com.example.pulselog.core.model.journal.JournalEntry
 import java.time.LocalDate
 import java.util.UUID
 

@@ -7,10 +7,10 @@ import com.example.pulselog.core.database.dao.HabitLogDao
 import com.example.pulselog.core.database.entity.HabitLogEntity
 import com.example.pulselog.core.database.mapper.toDomain
 import com.example.pulselog.core.database.mapper.toEntity
-import com.example.pulselog.core.model.models.Habit
-import com.example.pulselog.core.model.models.HabitWithProgress
-import com.example.pulselog.core.model.repository.HabitRepository
-import com.example.pulselog.core.database.service.StreakCalculator
+import com.example.pulselog.core.domain.repository.HabitRepository
+import com.example.pulselog.core.model.habit.Habit
+import com.example.pulselog.core.model.habit.HabitWithProgress
+import com.example.pulselog.core.model.habit.StreakCalculator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -94,4 +94,8 @@ class HabitRepositoryImpl @Inject constructor(
     override suspend fun restore(id: String) = habitDao.restore(id)
 
     override suspend fun delete(id: String) = habitDao.softDelete(id, System.currentTimeMillis())
+    override suspend fun nextSortOrder() = habitDao.nextSortOrder()
+    override suspend fun reorder(orderedIds: List<String>) = db.withTransaction {
+        orderedIds.forEachIndexed { index, id -> habitDao.setSortOrder(id, index) }
+    }
 }

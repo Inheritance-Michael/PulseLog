@@ -23,6 +23,12 @@ interface HabitDao {
     @Query("UPDATE habits SET archived_at = NULL, archived_note = NULL WHERE id = :id")
     suspend fun restore(id: String)
 
+    @Query("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM habits")
+    suspend fun nextSortOrder(): Int
+
+    @Query("UPDATE habits SET sort_order = :order WHERE id = :id")
+    suspend fun setSortOrder(id: String, order: Int)
+
     @Upsert
     suspend fun upsert(habit: HabitEntity)
 

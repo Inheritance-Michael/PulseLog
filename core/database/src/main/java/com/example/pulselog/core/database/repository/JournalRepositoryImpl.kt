@@ -4,8 +4,9 @@ import com.example.pulselog.core.database.dao.JournalDao
 import com.example.pulselog.core.database.mapper.toDomain
 import com.example.pulselog.core.database.mapper.toEntity
 import com.example.pulselog.core.database.mapper.toTagEntities
-import com.example.pulselog.core.model.models.JournalEntry
-import com.example.pulselog.core.model.repository.JournalRepository
+import com.example.pulselog.core.domain.repository.JournalRepository
+import com.example.pulselog.core.model.common.DateWindow
+import com.example.pulselog.core.model.journal.JournalEntry
 import java.time.LocalDate
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -29,4 +30,7 @@ class JournalRepositoryImpl @Inject constructor(
 
     override suspend fun delete(id: String) =
         dao.deleteById(id)
+
+    override suspend fun getEntries(window: DateWindow) =
+        dao.getBetween(window.from.toEpochDay(), window.to.toEpochDay()).map { it.toDomain() }
 }

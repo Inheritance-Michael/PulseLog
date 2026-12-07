@@ -8,7 +8,7 @@ import androidx.room.Upsert
 import com.example.pulselog.core.database.entity.JournalEntryEntity
 import com.example.pulselog.core.database.entity.JournalTagEntity
 import com.example.pulselog.core.database.entity.relationship.JournalEntryWithTags
-import com.example.pulselog.core.database.service.DayMood
+import com.example.pulselog.core.database.projection.DayMood
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -50,4 +50,8 @@ abstract class JournalDao {
         deleteTags(entry.id)
         insertTags(tags)
     }
+
+    @Transaction
+    @Query("SELECT * FROM journal_entries WHERE epoch_day BETWEEN :from AND :to ORDER BY created_at")
+    abstract suspend fun getBetween(from: Long, to: Long): List<JournalEntryWithTags>
 }
