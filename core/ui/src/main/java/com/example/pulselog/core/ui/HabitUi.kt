@@ -19,7 +19,7 @@ fun HabitGlyph.iconRes(): Int = when (this) {
     HabitGlyph.JOURNAL -> R.drawable.edit_note
 }
 
-// Habit.iconKey is a String in the DB; unknown keys fall back instead of crashing
+
 fun glyphOf(iconKey: String): HabitGlyph =
     HabitGlyph.entries.firstOrNull { it.name == iconKey } ?: HabitGlyph.FOCUS
 
