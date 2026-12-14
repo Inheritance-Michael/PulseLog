@@ -1,10 +1,11 @@
 package com.example.pulselog.core.ai
 
 import com.example.pulselog.core.model.habit.HabitWithProgress
+import com.example.pulselog.core.model.insight.InsightSource
 import com.example.pulselog.core.model.insight.WeeklyInsight
 import com.example.pulselog.core.model.journal.JournalEntry
+import java.time.Instant
 import java.time.LocalDate
-import java.util.UUID
 
 /**
  * Deterministic rule-based fallback generator for devices lacking NPU hardware or offline Gemini Nano support.
@@ -13,7 +14,7 @@ class FallbackInsightGenerator : InsightGenerator {
 
     override suspend fun generateWeeklyInsight(
         habits: List<HabitWithProgress>,
-        journalEntries: List<JournalEntry>
+        journalEntries: List<JournalEntry>,
     ): WeeklyInsight {
         val now = LocalDate.now()
         val start = now.minusDays(7)
@@ -23,18 +24,19 @@ class FallbackInsightGenerator : InsightGenerator {
 
         val summary = when {
             habits.isEmpty() -> "Start tracking your first habit to unlock personalized insights."
-            completedHabitsCount > 0 -> "Great momentum today! You kept up with your habits including ${topHabit?.habit?.title ?: "your daily goals"}."
+            completedHabitsCount > 0 ->
+                "Great momentum today! You kept up with your habits including ${topHabit?.habit?.title ?: "your daily goals"}."
             else -> "Every new day is a fresh opportunity to build lasting consistency."
         }
 
         return WeeklyInsight(
-            id = UUID.randomUUID().toString(),
-            startDate = start,
-            endDate = now,
+            periodStart = start,
+            periodEnd = now,
             summaryText = summary,
-            motivationalQuote = "Consistency is the DNA of mastery.",
-            generatedByAi = false,
-            topHabitName = topHabit?.habit?.title
+            keyTrends = listOfNotNull(topHabit?.habit?.title?.let { "Top streak: $it" }),
+            actionItems = listOf("Consistency is the DNA of mastery."),
+            source = InsightSource.FALLBACK,
+            generatedAt = Instant.now(),
         )
     }
 }

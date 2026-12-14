@@ -21,6 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.pulselog.core.ui.PulseIcons
+import com.example.pulselog.core.ui.component.CategoryChips
+import com.example.pulselog.core.ui.component.CompletionCard
+import com.example.pulselog.core.ui.component.EmptyHabits
+import com.example.pulselog.core.ui.component.HabitCard
+import com.example.pulselog.core.ui.component.ReflectionCard
+import com.example.pulselog.core.ui.component.StreakCard
+import com.example.pulselog.core.ui.component.WeekStrip
 import com.example.pulselog.feature.dashboard.event.DashboardEvent
 import com.example.pulselog.feature.dashboard.state.DashboardUiState
 import java.time.format.DateTimeFormatter
@@ -80,7 +87,12 @@ fun DashboardContent(
             Text(title, style = MaterialTheme.typography.headlineSmall)
         }
         item {
-            WeekStrip(state.weekStrip, state.selectedDate, state.today) { onEvent(DashboardEvent.SelectDate(it)) }
+            WeekStrip(
+                cells = state.weekStrip,
+                selected = state.selectedDate,
+                today = state.today,
+                onSelect = { onEvent(DashboardEvent.SelectDate(it)) },
+            )
         }
         item { CompletionCard(state.summary) }
         item { StreakCard(state.header) }

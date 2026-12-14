@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import com.example.pulselog.core.model.insight.ConsistencyCell
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -38,8 +37,7 @@ fun WeekStrip(
     cells: List<ConsistencyCell>,
     selected: LocalDate,
     today: LocalDate,
-    onSelect: (LocalDate) -> Unit,
-    modifier: Modifier = Modifier
+    onSelect: (LocalDate) -> Unit
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),

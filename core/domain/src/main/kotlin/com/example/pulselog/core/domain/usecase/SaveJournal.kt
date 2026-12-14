@@ -29,7 +29,7 @@ class SaveJournal @Inject constructor(
             mood = mood,
             tags = rawTags.mapNotNull(JournalRules::normalizeTag).distinct().sorted(),
             createdAt = existing?.createdAt ?: clock.instant(),
-            date = existing?.date ?: LocalDate.now()
+            date = existing?.date ?: LocalDate.now(clock)
         )
         journal.save(entry)
         return SaveJournalResult.Saved(entry.id)

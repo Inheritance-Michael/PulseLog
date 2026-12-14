@@ -80,8 +80,8 @@ fun PulseLogApp() {
             modifier = Modifier.padding(innerPadding),
         ) {
             dashboardScreen(
-                onNavigateToJournal = { navigateToTopLevel(JournalRoute) },
-                onNavigateToInsights = { navigateToTopLevel(InsightsRoute) },
+                onNewHabit = { navigateToTopLevel(JournalRoute) },
+                onOpenInsights = { navigateToTopLevel(InsightsRoute) },
             )
             journalScreen(onBackClick = { navController.popBackStack() })
             insightsScreen(onBackClick = { navController.popBackStack() })
