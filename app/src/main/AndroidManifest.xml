@@ -16,7 +16,7 @@
             android:name="com.example.pulselog.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.PulseLog"
+            android:theme="@style/Theme.PulseLog.Splash"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

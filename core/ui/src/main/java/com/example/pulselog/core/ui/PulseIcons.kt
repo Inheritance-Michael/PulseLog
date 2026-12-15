@@ -12,4 +12,8 @@ object PulseIcons {
     @DrawableRes val Calendar = R.drawable.calendar_month
     @DrawableRes val Settings = R.drawable.settings
     @DrawableRes val Archive = R.drawable.archive
+    @DrawableRes val Shield = R.drawable.ic_shield
+    @DrawableRes val ArrowBack = R.drawable.arrow_back
+    @DrawableRes val ArrowForward = R.drawable.arrow_forward
+    @DrawableRes val Edit = R.drawable.edit
 }

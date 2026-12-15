@@ -22,6 +22,8 @@ internal fun Preferences.toUserPreferences(): UserPreferences {
         autoSnapshotMinuteOfDay = this[Keys.SNAP_MIN] ?: d.autoSnapshotMinuteOfDay,
         backupFolderUri = this[Keys.BACKUP_URI],
         lastSnapshotAt = this[Keys.LAST_SNAP]?.let(Instant::ofEpochMilli),
+        displayName = this[Keys.DISPLAY_NAME] ?: d.displayName,
+        avatar = this[Keys.AVATAR].toEnum(d.avatar),
     )
 }
 
@@ -40,4 +42,7 @@ internal fun MutablePreferences.write(p: UserPreferences) {
 
     val last = p.lastSnapshotAt
     if (last != null) this[Keys.LAST_SNAP] = last.toEpochMilli() else remove(Keys.LAST_SNAP)
+
+    this[Keys.DISPLAY_NAME] = p.displayName
+    this[Keys.AVATAR] = p.avatar.name
 }

@@ -14,4 +14,6 @@ object Keys {
     val SNAP_MIN = intPreferencesKey("auto_snapshot_minute")
     val BACKUP_URI = stringPreferencesKey("backup_folder_uri")
     val LAST_SNAP = longPreferencesKey("last_snapshot_at")
+    val DISPLAY_NAME = stringPreferencesKey("display_name")
+    val AVATAR = stringPreferencesKey("avatar")
 }

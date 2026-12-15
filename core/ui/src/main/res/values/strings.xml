@@ -1,0 +1,11 @@
+<resources>
+    <string name="profile_sheet_title">Your profile</string>
+    <string name="profile_name_label">Display name</string>
+    <string name="profile_name_placeholder">Optional</string>
+    <string name="profile_name_counter">%1$d/%2$d</string>
+    <string name="profile_avatar_grid_title">Choose an avatar</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_settings_and_backup">Settings and backup</string>
+    <string name="profile_archived_habits">Archived habits</string>
+    <string name="avatar_selected_cd">%1$s, selected</string>
+</resources>
