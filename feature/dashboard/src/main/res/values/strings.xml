@@ -1,0 +1,10 @@
+<resources>
+    <string name="dashboard_new_habit">New Habit</string>
+    <string name="dashboard_error">Something went wrong loading your habits.</string>
+    <string name="dashboard_pick_date_cd">Pick a date</string>
+    <string name="dashboard_habits_header">Habits · %1$d/%2$d done</string>
+    <string name="dashboard_edit_order">Edit order</string>
+    <string name="dashboard_done_reordering">Done</string>
+    <string name="dashboard_date_picker_confirm">Select</string>
+    <string name="dashboard_date_picker_cancel">Cancel</string>
+</resources>

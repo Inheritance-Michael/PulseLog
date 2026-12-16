@@ -15,11 +15,13 @@ fun NavController.navigateToDashboard(navOptions: NavOptions? = null) {
 
 fun NavGraphBuilder.dashboardScreen(
     onNewHabit: () -> Unit,
-    onOpenInsights: () -> Unit
+    onEditHabit: (String) -> Unit = {},
+    onOpenInsights: () -> Unit,
 ) {
     composable<DashboardRoute> {
         DashboardRoute(
             onNewHabit = onNewHabit,
+            onEditHabit = onEditHabit,
             onOpenInsights = onOpenInsights,
         )
     }

@@ -7,10 +7,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pulselog.feature.dashboard.ui.DashboardScreen
 import com.example.pulselog.feature.dashboard.ui.DashboardViewModel
 
-@Suppress("ParamsComparedByRef")
 @Composable
 fun DashboardRoute(
     onNewHabit: () -> Unit,
+    onEditHabit: (String) -> Unit,
     onOpenInsights: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
@@ -19,6 +19,7 @@ fun DashboardRoute(
         state = state,
         onEvent = viewModel::onEvent,
         onNewHabit = onNewHabit,
+        onEditHabit = onEditHabit,
         onOpenInsights = onOpenInsights,
     )
 }

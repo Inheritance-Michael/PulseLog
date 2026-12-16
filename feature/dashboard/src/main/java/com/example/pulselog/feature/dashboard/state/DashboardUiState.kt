@@ -6,6 +6,7 @@ import com.example.pulselog.core.model.habit.HabitWithProgress
 import com.example.pulselog.core.model.habit.TodaySummary
 import com.example.pulselog.core.model.insight.ConsistencyCell
 import com.example.pulselog.core.model.insight.WeeklyInsight
+import com.example.pulselog.core.model.perferences.HapticStrength
 import java.time.LocalDate
 
 sealed interface DashboardUiState {
@@ -18,8 +19,10 @@ sealed interface DashboardUiState {
         val header: DashboardHeader,
         val summary: TodaySummary,
         val habits: List<HabitWithProgress>,
-        val categories: List<HabitCategory>,   // chips shown (only categories that exist today)
-        val selectedCategory: HabitCategory?,  // null = All
+        val categories: List<HabitCategory>,
+        val selectedCategory: HabitCategory?,
         val latestInsight: WeeklyInsight?,
+        val hasAnyHabits: Boolean = true,
+        val haptics: HapticStrength = HapticStrength.MEDIUM,
     ) : DashboardUiState
 }
