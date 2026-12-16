@@ -2,6 +2,7 @@ package com.example.pulselog.core.ai.engine
 
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Feature
 import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.GenerativeModel
 import com.google.mlkit.genai.prompt.SystemInstruction
@@ -35,13 +36,12 @@ class MlKitGenAiEngine(
             is DownloadStatus.DownloadProgress -> ModelDownloadState.InProgress(status.totalBytesDownloaded)
             is DownloadStatus.DownloadCompleted -> ModelDownloadState.Completed
             is DownloadStatus.DownloadFailed -> ModelDownloadState.Failed(status.e)
-            else -> ModelDownloadState.Failed(IllegalStateException("Unknown download status: $status"))
         }
     }
 
     override suspend fun generate(systemInstruction: String, prompt: String): String {
         // Older AICore builds don't support a separate system prompt; fold it into the user prompt instead.
-        val request = if (model.isSystemPromptAvailable()) {
+        val request = if (Feature.SYSTEM_PROMPT in model.getAvailableFeatures()) {
             generateContentRequest(SystemInstruction(systemInstruction), TextPart(prompt)) { configure() }
         } else {
             generateContentRequest(TextPart("$systemInstruction\n\n$prompt")) { configure() }
