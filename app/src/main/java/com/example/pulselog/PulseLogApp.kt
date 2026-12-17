@@ -41,6 +41,8 @@ import com.example.pulselog.core.model.perferences.UserProfile
 import com.example.pulselog.core.ui.PulseIcons
 import com.example.pulselog.core.ui.component.ProfileSheet
 import com.example.pulselog.core.ui.drawableRes
+import com.example.pulselog.feature.dashboard.editor.habitEditorScreen
+import com.example.pulselog.feature.dashboard.editor.navigateToHabitEditor
 import com.example.pulselog.feature.dashboard.navigation.DashboardRoute
 import com.example.pulselog.feature.dashboard.navigation.dashboardScreen
 import com.example.pulselog.feature.insights.navigation.InsightsRoute
@@ -145,9 +147,11 @@ fun PulseLogApp(
             modifier = Modifier.padding(innerPadding),
         ) {
             dashboardScreen(
-                onNewHabit = { navigateToTopLevel(JournalRoute) },
+                onNewHabit = { navController.navigateToHabitEditor() },
+                onEditHabit = { id -> navController.navigateToHabitEditor(id) },
                 onOpenInsights = { navigateToTopLevel(InsightsRoute) },
             )
+            habitEditorScreen(onBack = { navController.popBackStack() })
             journalScreen(onBackClick = { navController.popBackStack() })
             insightsScreen(onBackClick = { navController.popBackStack() })
         }
