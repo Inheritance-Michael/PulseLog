@@ -19,4 +19,6 @@ object PulseIcons {
     @DrawableRes val Remove = R.drawable.ic_remove
     @DrawableRes val ArrowUp = R.drawable.ic_arrow_up
     @DrawableRes val ArrowDown = R.drawable.ic_arrow_down
+    @DrawableRes val Search = R.drawable.ic_search
+    @DrawableRes val Delete = R.drawable.ic_delete
 }

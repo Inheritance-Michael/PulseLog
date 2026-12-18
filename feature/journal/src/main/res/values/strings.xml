@@ -1,0 +1,24 @@
+<resources>
+    <string name="journal_search_hint">Search reflections, tags (#dev)…</string>
+    <string name="journal_filter_all">All (%1$d)</string>
+    <string name="journal_heatmap_toggle">Calendar</string>
+    <string name="journal_composer_title">How was your day?</string>
+    <string name="journal_composer_editing">Editing reflection</string>
+    <string name="journal_composer_hint">Write a quick reflection…</string>
+    <string name="journal_add_tag">+ Tag</string>
+    <string name="journal_save_entry">Save entry</string>
+    <string name="journal_cancel_edit">Cancel</string>
+    <string name="journal_error_blank">Write something before saving.</string>
+    <string name="journal_error_too_long">Maximum %1$d characters.</string>
+    <string name="journal_recent_title">Recent reflections</string>
+    <string name="journal_empty">No reflections yet. Capture a moment above.</string>
+    <string name="journal_delete_cd">Delete entry</string>
+    <string name="journal_delete_title">Delete reflection?</string>
+    <string name="journal_delete_body">This entry will be permanently removed from this device.</string>
+    <string name="journal_delete_confirm">Delete</string>
+    <string name="journal_tag_dialog_title">Add tag</string>
+    <string name="journal_tag_input_label">Tag name</string>
+    <string name="journal_heatmap_summary">Month heatmap: %1$d days with reflections logged.</string>
+    <string name="journal_error">Something went wrong loading your journal.</string>
+    <string name="journal_clear_day_filter">Clear day filter (%1$s)</string>
+</resources>

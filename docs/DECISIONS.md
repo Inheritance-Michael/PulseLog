@@ -21,3 +21,4 @@ One-line record of judgment calls and repo-vs-doc resolutions made during the UI
 - **:feature:insights dependency fix**: Removed `project(":core:ai")` from `:feature:insights` and added `project(":core:domain")` to obey Brief section 2; updated `:core:ai` scaffold constructors so `:core:ai` stays compilable.
 - **Room schema baseline**: `PulseLogDatabase` had `version = 1`, `DB_VERSION = 2`, `AutoMigration(1 -> 2)`, and no committed `1.json`; reset `DB_VERSION = 1` with `version = DB_VERSION` and no auto-migration so KSP exports a clean `1.json` baseline (matching commit `f69f235` on the AI branch).
 - **JournalUiState restored**: Uncommented `JournalUiState` in `:feature:journal` so Step 0 compiles (will be expanded in Step 4).
+- **JournalRules max length**: Repo defines `JournalRules.MAX_CONTENT_LENGTH = 240` (docs say 280); Journal composer uses `JournalRules.MAX_CONTENT_LENGTH` dynamically so validation and counter always match the domain contract.
