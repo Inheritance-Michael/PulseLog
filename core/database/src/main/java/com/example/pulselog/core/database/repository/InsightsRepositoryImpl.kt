@@ -1,6 +1,8 @@
 package com.example.pulselog.core.database.repository
 
 import com.example.pulselog.core.database.dao.InsightsDao
+import com.example.pulselog.core.database.dao.WeeklyInsightDao
+import com.example.pulselog.core.database.mapper.toDomain
 import com.example.pulselog.core.database.mapper.toEntity
 import com.example.pulselog.core.domain.repository.InsightsRepository
 import com.example.pulselog.core.model.common.DateWindow

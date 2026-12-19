@@ -30,4 +30,9 @@ abstract class PulseLogDatabase : RoomDatabase() {
     abstract fun journalDao(): JournalDao
     abstract fun insightsDao(): InsightsDao
     abstract fun weeklyInsightDao(): WeeklyInsightDao
+
+    companion object{
+        const val DB_VERSION = 2   // @Database(version = DB_VERSION, ...) and the restore check both use it
+        const val DB_NAME = "pulselog.db"
+    }
 }

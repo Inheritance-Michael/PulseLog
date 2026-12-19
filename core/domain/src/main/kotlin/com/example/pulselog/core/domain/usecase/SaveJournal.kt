@@ -5,7 +5,6 @@ import com.example.pulselog.core.domain.usecase.util.SaveJournalResult
 import com.example.pulselog.core.model.journal.JournalEntry
 import com.example.pulselog.core.model.journal.JournalRules
 import com.example.pulselog.core.model.journal.MoodScore
-import com.sun.org.apache.xalan.internal.lib.ExsltDatetime.date
 import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID

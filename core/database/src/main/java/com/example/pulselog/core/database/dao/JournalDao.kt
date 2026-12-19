@@ -54,4 +54,20 @@ abstract class JournalDao {
     @Transaction
     @Query("SELECT * FROM journal_entries WHERE epoch_day BETWEEN :from AND :to ORDER BY created_at")
     abstract suspend fun getBetween(from: Long, to: Long): List<JournalEntryWithTags>
+
+    @Transaction @Query("SELECT * FROM journal_entries ORDER BY created_at")
+    abstract suspend fun getAll(): List<JournalEntryWithTags>
+
+    @Query("SELECT COUNT(*) FROM journal_entries")
+    abstract fun observeCount(): Flow<Int>
+
+    @Transaction
+    @Query("""
+    SELECT * FROM journal_entries
+    WHERE (:mood IS NULL OR mood = :mood)
+      AND (:text IS NULL OR content LIKE '%' || :text || '%' ESCAPE '\')
+      AND (:tag IS NULL OR id IN (SELECT entry_id FROM journal_tags WHERE tag = :tag))
+    ORDER BY created_at DESC
+    """)
+    abstract fun observeFiltered(mood: Int?, text: String?, tag: String?): Flow<List<JournalEntryWithTags>>
 }

@@ -9,6 +9,7 @@ import com.example.pulselog.core.database.mapper.toDomain
 import com.example.pulselog.core.database.mapper.toEntity
 import com.example.pulselog.core.domain.repository.HabitRepository
 import com.example.pulselog.core.model.habit.Habit
+import com.example.pulselog.core.model.habit.HabitLog
 import com.example.pulselog.core.model.habit.HabitWithProgress
 import com.example.pulselog.core.model.habit.StreakCalculator
 import kotlinx.coroutines.flow.Flow
@@ -98,4 +99,14 @@ class HabitRepositoryImpl @Inject constructor(
     override suspend fun reorder(orderedIds: List<String>) = db.withTransaction {
         orderedIds.forEachIndexed { index, id -> habitDao.setSortOrder(id, index) }
     }
+
+    override fun observeArchivedCompletedDays() = logDao.observeArchivedCompletedDays().map { rows ->
+        rows.groupBy({ it.habitId }, { LocalDate.ofEpochDay(it.epochDay) }).mapValues { it.value.toSet() }
+    }
+
+    override fun observeLogs(habitId: String) =
+        logDao.observeForHabit(habitId).map { list -> list.map { it.toDomain() } }
+
+    override suspend fun isCompleted(habitId: String, date: LocalDate) =
+        logDao.getLog(habitId, date.toEpochDay())?.completed == true
 }

@@ -1,0 +1,7 @@
+package com.example.pulselog.core.model.backup
+
+enum class ExportFormat(val extension: String, val mime: String){
+    JSON("json", "application/json"),
+    CSV("csv", "text/csv"),
+    MARKDOWN("md", "text/markdown")
+}

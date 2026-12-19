@@ -34,4 +34,10 @@ interface HabitDao {
 
     @Query("UPDATE habits SET deleted_at = :at WHERE id = :id")
     suspend fun softDelete(id: String, at: Long)
+
+    @Query("SELECT * FROM habits WHERE deleted_at IS NULL ORDER BY sort_order, created_at")
+    suspend fun getAllNotDeleted(): List<HabitEntity>
+
+    @Query("DELETE FROM habits WHERE deleted_at IS NOT NULL AND deleted_at < :before")
+    suspend fun purgeDeleted(before: Long)
 }

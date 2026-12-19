@@ -4,9 +4,11 @@ import com.example.pulselog.core.domain.repository.HabitRepository
 import com.example.pulselog.core.domain.repository.InsightGenerator
 import com.example.pulselog.core.domain.repository.InsightsRepository
 import com.example.pulselog.core.domain.repository.JournalRepository
+import com.example.pulselog.core.domain.usecase.util.GenerateInsightResult
 import com.example.pulselog.core.model.habit.StreakCalculator
 import com.example.pulselog.core.model.insight.InsightInput
 import com.example.pulselog.core.model.insight.InsightRange
+import com.example.pulselog.core.model.insight.InsightRules
 import com.example.pulselog.core.model.insight.WeeklyInsight
 import com.example.pulselog.core.model.insight.calculator.AdherenceCalculator
 import kotlinx.coroutines.flow.first
@@ -21,10 +23,14 @@ class GenerateWeeklyInsight @Inject constructor(
     private val generator: InsightGenerator,
     private val clock: Clock,
 ) {
-    suspend operator fun invoke(): WeeklyInsight {
+    suspend operator fun invoke(): GenerateInsightResult {
         val today = LocalDate.now(clock)
         val window = InsightRange.LAST_7_DAYS.window(today, today)
+        val anyDays = insights.observeAnyCompletedDays().first()
 
+        if (anyDays.size < InsightRules.MIN_DAYS_FOR_INSIGHT) {
+            return GenerateInsightResult.NotEnoughData(anyDays.size, InsightRules.MIN_DAYS_FOR_INSIGHT)
+        }
         val active = habits.observeActiveHabits().first() // first() = one-shot read of a Flow
         val counts = insights.observeCompletedCounts(window).first()
         val input = InsightInput(
@@ -35,6 +41,6 @@ class GenerateWeeklyInsight @Inject constructor(
         )
         val insight = generator.generate(input)
         insights.saveInsight(insight)
-        return insight
+        return GenerateInsightResult.Generated(insight)
     }
 }

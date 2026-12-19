@@ -1,6 +1,7 @@
 package com.example.pulselog.core.domain.repository
 
 import com.example.pulselog.core.model.habit.Habit
+import com.example.pulselog.core.model.habit.HabitLog
 import com.example.pulselog.core.model.habit.HabitWithProgress
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -19,4 +20,7 @@ interface HabitRepository {
     suspend fun delete(id: String)
     suspend fun nextSortOrder(): Int
     suspend fun reorder(orderedIds: List<String>)
+    fun observeArchivedCompletedDays(): Flow<Map<String, Set<LocalDate>>>
+    fun observeLogs(habitId: String): Flow<List<HabitLog>>
+    suspend fun isCompleted(habitId: String, date: LocalDate): Boolean
 }

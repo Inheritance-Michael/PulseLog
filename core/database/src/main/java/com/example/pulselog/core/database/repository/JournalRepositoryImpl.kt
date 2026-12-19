@@ -7,6 +7,7 @@ import com.example.pulselog.core.database.mapper.toTagEntities
 import com.example.pulselog.core.domain.repository.JournalRepository
 import com.example.pulselog.core.model.common.DateWindow
 import com.example.pulselog.core.model.journal.JournalEntry
+import com.example.pulselog.core.model.journal.JournalFilter
 import java.time.LocalDate
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -33,4 +34,10 @@ class JournalRepositoryImpl @Inject constructor(
 
     override suspend fun getEntries(window: DateWindow) =
         dao.getBetween(window.from.toEpochDay(), window.to.toEpochDay()).map { it.toDomain() }
+
+    override fun observeEntries(filter: JournalFilter) =
+        dao.observeFiltered(filter.mood?.value, filter.text?.escapeLike(), filter.tag)
+            .map { list -> list.map { it.toDomain() } }
 }
+
+private fun String.escapeLike() = replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

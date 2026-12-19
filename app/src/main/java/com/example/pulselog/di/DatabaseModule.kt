@@ -5,10 +5,9 @@ import androidx.room.Room
 import com.example.pulselog.core.database.PulseLogDatabase
 import com.example.pulselog.core.database.dao.HabitDao
 import com.example.pulselog.core.database.dao.HabitLogDao
+import com.example.pulselog.core.database.dao.InsightsDao
 import com.example.pulselog.core.database.dao.JournalDao
-import com.example.pulselog.core.database.repository.InsightsRepositoryImpl
-import com.example.pulselog.core.domain.repository.InsightsRepository
-import dagger.Binds
+import com.example.pulselog.core.database.dao.WeeklyInsightDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -40,10 +39,8 @@ object DatabaseModule {
     fun provideJournalDao(database: PulseLogDatabase): JournalDao = database.journalDao()
 
     @Provides
-    fun provideInsightsDao(db: PulseLogDatabase) = db.insightsDao()
+    fun provideInsightsDao(database: PulseLogDatabase): InsightsDao = database.insightsDao()
 
     @Provides
-    fun provideWeeklyInsightDao(db: PulseLogDatabase) = db.weeklyInsightDao()
-
-
+    fun provideWeeklyInsightDao(database: PulseLogDatabase): WeeklyInsightDao = database.weeklyInsightDao()
 }
