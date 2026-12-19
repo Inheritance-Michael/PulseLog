@@ -13,9 +13,3 @@
 .externalNativeBuild
 .cxx
 local.properties
-
-# Android generated files
-**/build/
-.gradle/
-local.properties
-
