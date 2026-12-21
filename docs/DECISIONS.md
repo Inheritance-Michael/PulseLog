@@ -22,3 +22,6 @@ One-line record of judgment calls and repo-vs-doc resolutions made during the UI
 - **Room schema baseline**: `PulseLogDatabase` had `version = 1`, `DB_VERSION = 2`, `AutoMigration(1 -> 2)`, and no committed `1.json`; reset `DB_VERSION = 1` with `version = DB_VERSION` and no auto-migration so KSP exports a clean `1.json` baseline (matching commit `f69f235` on the AI branch).
 - **JournalUiState restored**: Uncommented `JournalUiState` in `:feature:journal` so Step 0 compiles (will be expanded in Step 4).
 - **JournalRules max length**: Repo defines `JournalRules.MAX_CONTENT_LENGTH = 240` (docs say 280); Journal composer uses `JournalRules.MAX_CONTENT_LENGTH` dynamically so validation and counter always match the domain contract.
+- **Glance Material 3 artifact**: `androidx.glance:glance-material3:1.2.0` is not cached locally and the environment is offline; used `GlanceTheme` directly from cached `glance-appwidget:1.2.0`.
+- **WorkManager offline**: Used cached `androidx.work:work-runtime-ktx:2.7.1` with `CoroutineWorker` + Hilt `@EntryPoint` instead of downloading `hilt-work`.
+- **Offline lifecycle-service alignment**: Forced `androidx.lifecycle:lifecycle-service:2.10.0` in `:app` (cached locally; `2.11.1` wasn't downloaded while offline).

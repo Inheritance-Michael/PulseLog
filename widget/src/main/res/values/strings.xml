@@ -1,0 +1,8 @@
+<resources>
+    <string name="widget_description">Track and complete today\'s habits directly from your home screen.</string>
+    <string name="widget_title">PulseLog</string>
+    <string name="widget_progress">%1$d of %2$d done</string>
+    <string name="widget_all_done">All done today</string>
+    <string name="widget_empty">Choose habits for your widget</string>
+    <string name="widget_complete_habit_cd">Complete %1$s</string>
+</resources>

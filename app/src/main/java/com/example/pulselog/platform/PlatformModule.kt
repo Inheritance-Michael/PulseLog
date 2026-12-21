@@ -4,6 +4,7 @@ import com.example.pulselog.core.domain.repository.InsightGenerator
 import com.example.pulselog.core.domain.repository.ReminderScheduler
 import com.example.pulselog.core.domain.repository.SnapshotScheduler
 import com.example.pulselog.core.domain.repository.WidgetRefresher
+import com.example.pulselog.widget.GlanceWidgetRefresher
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -24,7 +25,7 @@ abstract class PlatformModule {
 
     @Binds
     @Singleton
-    abstract fun bindWidgetRefresher(impl: NoOpWidgetRefresher): WidgetRefresher
+    abstract fun bindWidgetRefresher(impl: GlanceWidgetRefresher): WidgetRefresher
 
     @Binds
     @Singleton

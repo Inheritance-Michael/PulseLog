@@ -62,6 +62,16 @@ android {
     }
 }
 
+configurations.all {
+    resolutionStrategy {
+        // Offline cache alignment: 2.11.1 artifacts for service/livedata are unavailable offline.
+        force(
+            "androidx.lifecycle:lifecycle-service:2.10.0",
+            "androidx.lifecycle:lifecycle-livedata:2.10.0",
+        )
+    }
+}
+
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:domain"))
@@ -70,6 +80,7 @@ dependencies {
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:journal"))
     implementation(project(":feature:insights"))
+    implementation(project(":widget"))
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.datastore.preferences)
