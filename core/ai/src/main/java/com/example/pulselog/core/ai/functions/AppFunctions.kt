@@ -54,7 +54,11 @@ abstract class BasePulseLogAppFunctionService : AppFunctionService() {
                 wasAlreadyCompleted = outcome.alreadyCompleted
             )
             is LogHabitOutcome.NotFound -> throw AppFunctionElementNotFoundException(
-                "No habit matches \"$habitName\". Habits: ${outcome.available.joinToString()}"
+                if (outcome.available.isEmpty()) {
+                    "You have no habits in PulseLog yet. Create one in the app first."
+                } else {
+                    "No habit matches \"$habitName\". Habits: ${outcome.available.joinToString()}"
+                }
             )
             is LogHabitOutcome.Ambiguous -> throw AppFunctionInvalidArgumentException(
                 "\"$habitName\" matches several habits: ${outcome.candidates.joinToString()}. Which one?"
@@ -72,7 +76,7 @@ abstract class BasePulseLogAppFunctionService : AppFunctionService() {
     @AppFunctionDeclaration(isDescribedByKDoc = true)
     suspend fun recordMood(
         @AppFunctionIntValueConstraint(enumValues = [1, 2, 3, 4, 5]) moodScore: Int,
-        note: String?
+        note: String? = null
     ): RecordedMood =
         when (val outcome = actions.recordMood(moodScore, note)) {
             is RecordMoodOutcome.Recorded -> RecordedMood(date = outcome.date, moodScore = outcome.moodScore)
