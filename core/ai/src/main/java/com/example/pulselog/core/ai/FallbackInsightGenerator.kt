@@ -1,99 +1,112 @@
 package com.example.pulselog.core.ai
 
-import com.example.pulselog.core.model.habit.HabitWithProgress
+import com.example.pulselog.core.domain.repository.InsightGenerator
+import com.example.pulselog.core.model.insight.InsightInput
+import com.example.pulselog.core.model.insight.InsightSource
 import com.example.pulselog.core.model.insight.WeeklyInsight
-import com.example.pulselog.core.model.journal.JournalEntry
-import java.time.LocalDate
-import java.util.UUID
+import java.time.Clock
 
 /**
- * Deterministic rule-based generator, used when Gemini Nano is unavailable (unsupported hardware,
- * model not downloaded yet, AICore error). Same input data and same week always give the same text.
+ * Deterministic rule-based insight generator: pure Kotlin, no ML Kit. Used whenever on-device AI
+ * is off, unavailable, slow or fails. Always returns a summary plus 2–3 trends and 2–3 actions,
+ * and the same input always gives the same text.
  */
 class FallbackInsightGenerator(
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock
 ) : InsightGenerator {
 
-    override suspend fun generateWeeklyInsight(
-        habits: List<HabitWithProgress>,
-        journalEntries: List<JournalEntry>
-    ): WeeklyInsight {
-        val now = LocalDate.now()
-        val start = now.minusDays(7)
-
-        val completedHabitsCount = habits.count { it.isCompleted }
-        val topHabit = habits.maxByOrNull { it.streak.current }
-
-        val summary = when {
-            habits.isEmpty() -> "Start tracking your first habit to unlock personalized insights."
-            completedHabitsCount > 0 -> "Great momentum today! You kept up with your habits including ${topHabit?.habit?.title ?: "your daily goals"}."
-            else -> "Every new day is a fresh opportunity to build lasting consistency."
-        }
-
+    override suspend fun generate(input: InsightInput): WeeklyInsight {
+        val facts = InsightFacts(input)
         return WeeklyInsight(
-            id = UUID.randomUUID().toString(),
-            startDate = snapshot.startDate,
-            endDate = snapshot.endDate,
-            summaryText = summarize(snapshot),
-            motivationalQuote = ReflectionQuotes.forWeek(snapshot.startDate),
-            generatedByAi = false,
-            topHabitName = snapshot.topStreakHabit?.habit?.title
+            periodStart = input.window.from,
+            periodEnd = input.window.to,
+            summaryText = summary(facts),
+            keyTrends = trends(facts),
+            actionItems = actions(facts),
+            source = InsightSource.FALLBACK,
+            generatedAt = clock.instant()
         )
     }
 
-    private fun summarize(snapshot: WeeklySnapshot): String {
-        if (snapshot.isEmpty) {
-            return "Start tracking your first habit or write a journal entry to unlock personalized insights."
-        }
-
+    private fun summary(f: InsightFacts): String {
+        if (f.isEmpty) return "Not enough activity this week to spot patterns yet."
         return buildList {
-            val total = snapshot.habits.size
-            when {
-                total == 0 -> Unit
-                snapshot.completedToday == 0 ->
-                    add("Nothing checked off yet today. One small win is enough to start.")
-                snapshot.completedToday == total ->
-                    add("You've completed all $total ${plural(total, "habit")} today. Great work!")
-                else ->
-                    add("You've completed ${snapshot.completedToday} of $total habits today.")
+            f.overallPercent?.let {
+                add("You completed $it% of your planned check-ins this week (${f.completed} of ${f.expected}).")
             }
-
-            snapshot.topStreakHabit?.let {
-                add("Your strongest streak is ${it.currentStreak} ${plural(it.currentStreak, "day")} of ${it.title}. Keep it going.")
-            }
-
-            val mood = snapshot.averageMood
-            if (mood == null) {
-                add("Try a quick journal entry to capture how your week feels.")
-            } else {
-                add(
-                    "You journaled on ${snapshot.journaledDays} of the last ${WeeklySnapshot.WINDOW_DAYS} days, " +
-                        "and your mood averaged ${mood.label}."
-                )
-                when (snapshot.moodTrend) {
-                    MoodTrend.RISING -> add("Your mood has been lifting as the week went on.")
-                    MoodTrend.FALLING -> add("Your mood dipped later in the week, so be gentle with yourself.")
-                    MoodTrend.STEADY, MoodTrend.NOT_ENOUGH_DATA -> Unit
-                }
-            }
+            if (f.streak.current >= 2) add("You're on a ${f.streak.current}-day streak.")
+            f.averageMood?.let { add("Your mood averaged ${it.label}.") }
         }.joinToString(" ")
     }
 
-    private fun plural(count: Int, word: String) = if (count == 1) word else "${word}s"
-}
+    private fun trends(f: InsightFacts): List<String> {
+        val trends = buildList {
+            f.strongest?.let {
+                add("${it.habit.title} was your most consistent habit: ${it.completedDays} of ${it.expectedDays} days.")
+            }
+            f.weakest?.let {
+                add("${it.habit.title} was hardest to keep up: ${it.completedDays} of ${it.expectedDays} days.")
+            }
+            f.averageMood?.let { mood ->
+                add(
+                    when (f.moodTrend) {
+                        MoodTrend.RISING -> "Your mood lifted over the week, averaging ${mood.label}."
+                        MoodTrend.FALLING -> "Your mood dipped later in the week, averaging ${mood.label}."
+                        MoodTrend.STEADY ->
+                            "Your mood held steady around ${mood.label} across ${f.journaledDays} journal days."
+                        MoodTrend.NOT_ENOUGH_DATA -> "Your mood was ${mood.label} on the day you journaled."
+                    }
+                )
+            }
+            when {
+                f.streak.current > 0 -> add(
+                    "Current streak: ${f.streak.current} ${plural(f.streak.current, "day")}; " +
+                        "your best is ${f.streak.longest}."
+                )
+                f.streak.longest > 0 -> add("No active streak right now; your best is ${f.streak.longest} days.")
+            }
+        }
+        val padding = listOf(
+            if (f.journaledDays == 0) {
+                "No journal entries were written this week."
+            } else {
+                "You journaled on ${f.journaledDays} of the last ${f.window.days} days."
+            },
+            if (f.adherence.isEmpty()) {
+                "No habit check-ins were planned this week."
+            } else {
+                "You're tracking ${f.adherence.size} ${plural(f.adherence.size, "habit")} this week."
+            }
+        )
+        return (trends + padding).take(MAX_ITEMS)
+    }
 
-/** Fixed quote list for offline use; one quote per calendar week. */
-internal object ReflectionQuotes {
-    private val quotes = listOf(
-        "Consistency is the DNA of mastery.",
-        "Small daily steps add up to big changes.",
-        "Progress, not perfection.",
-        "Every check-in is a vote for the person you want to become.",
-        "Rest is part of the routine, too.",
-        "Show up today; momentum will handle tomorrow.",
-        "A missed day is a pause, not a reset."
-    )
+    private fun actions(f: InsightFacts): List<String> {
+        val focus = f.weakest ?: f.strongest?.takeIf { it.rate < 1f }
+        val actions = buildList {
+            focus?.let {
+                add(
+                    "Give ${it.habit.title} a fixed time each day to get it above " +
+                        "${it.completedDays} of ${it.expectedDays} days."
+                )
+            }
+            if (f.journaledDays < 3) add("Write a short journal entry on at least 3 days next week.")
+            if (f.moodTrend == MoodTrend.FALLING) add("Plan one small thing you enjoy for the days your mood dips.")
+            when {
+                f.streak.current == 0 -> add("Log one habit today to start a new streak.")
+                (f.overallRate ?: 0f) >= ROUTINE_WORKING_RATE -> add("Keep your current routine. It's working.")
+                else -> add("Protect your ${f.streak.current}-day streak by logging before the evening.")
+            }
+        }
+        val padding = listOf(
+            "Pick one habit to focus on next week.",
+            "Review your habits on Sunday and adjust any that feel too hard."
+        )
+        return (actions + padding).take(MAX_ITEMS)
+    }
 
-    fun forWeek(weekStart: LocalDate): String =
-        quotes[Math.floorMod(weekStart.toEpochDay(), quotes.size.toLong()).toInt()]
+    private companion object {
+        const val MAX_ITEMS = 3
+        const val ROUTINE_WORKING_RATE = 0.8f
+    }
 }

@@ -23,6 +23,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:domain"))
     implementation(project(":core:model"))
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.androidx.core.ktx)
