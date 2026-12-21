@@ -35,9 +35,3 @@ local.properties
 
 # macOS
 .DS_Store
-
-# Android generated files
-**/build/
-.gradle/
-local.properties
-

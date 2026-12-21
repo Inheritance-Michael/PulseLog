@@ -1,12 +1,8 @@
 package com.example.pulselog.core.ai
 
-import com.example.pulselog.core.ai.engine.AiModelStatus
-import com.example.pulselog.core.ai.engine.GenAiEngine
-import com.example.pulselog.core.ai.engine.MlKitGenAiEngine
-import com.example.pulselog.core.model.Habit
-import com.example.pulselog.core.model.JournalEntry
-import com.example.pulselog.core.model.WeeklyInsight
-import java.time.Clock
+import com.example.pulselog.core.model.habit.HabitWithProgress
+import com.example.pulselog.core.model.insight.WeeklyInsight
+import com.example.pulselog.core.model.journal.JournalEntry
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
@@ -34,10 +30,15 @@ class MlKitInsightGenerator(
 ) : InsightGenerator {
 
     override suspend fun generateWeeklyInsight(
-        habits: List<Habit>,
+        habits: List<HabitWithProgress>,
         journalEntries: List<JournalEntry>
-    ): WeeklyInsight = withContext(dispatcher) {
-        val snapshot = WeeklySnapshot.from(habits, journalEntries, LocalDate.now(clock))
+    ): WeeklyInsight {
+        return try {
+            // Placeholder: When ML Kit GenAI client is initialized and model is downloaded on-device,
+            // construct the weekly prompt and stream/generate the reflection.
+            val now = LocalDate.now()
+            val start = now.minusDays(7)
+            val topHabit = habits.maxByOrNull { it.streak.current }?.habit?.title
 
         // Nothing to reflect on: skip inference instead of letting the model invent a week.
         val reflection = if (snapshot.isEmpty) null else generateWithModel(snapshot)

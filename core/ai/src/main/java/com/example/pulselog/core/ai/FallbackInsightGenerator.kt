@@ -1,9 +1,8 @@
 package com.example.pulselog.core.ai
 
-import com.example.pulselog.core.model.Habit
-import com.example.pulselog.core.model.JournalEntry
-import com.example.pulselog.core.model.WeeklyInsight
-import java.time.Clock
+import com.example.pulselog.core.model.habit.HabitWithProgress
+import com.example.pulselog.core.model.insight.WeeklyInsight
+import com.example.pulselog.core.model.journal.JournalEntry
 import java.time.LocalDate
 import java.util.UUID
 
@@ -16,10 +15,21 @@ class FallbackInsightGenerator(
 ) : InsightGenerator {
 
     override suspend fun generateWeeklyInsight(
-        habits: List<Habit>,
+        habits: List<HabitWithProgress>,
         journalEntries: List<JournalEntry>
     ): WeeklyInsight {
-        val snapshot = WeeklySnapshot.from(habits, journalEntries, LocalDate.now(clock))
+        val now = LocalDate.now()
+        val start = now.minusDays(7)
+
+        val completedHabitsCount = habits.count { it.isCompleted }
+        val topHabit = habits.maxByOrNull { it.streak.current }
+
+        val summary = when {
+            habits.isEmpty() -> "Start tracking your first habit to unlock personalized insights."
+            completedHabitsCount > 0 -> "Great momentum today! You kept up with your habits including ${topHabit?.habit?.title ?: "your daily goals"}."
+            else -> "Every new day is a fresh opportunity to build lasting consistency."
+        }
+
         return WeeklyInsight(
             id = UUID.randomUUID().toString(),
             startDate = snapshot.startDate,
@@ -27,7 +37,7 @@ class FallbackInsightGenerator(
             summaryText = summarize(snapshot),
             motivationalQuote = ReflectionQuotes.forWeek(snapshot.startDate),
             generatedByAi = false,
-            topHabitName = snapshot.topStreakHabit?.title
+            topHabitName = snapshot.topStreakHabit?.habit?.title
         )
     }
 
