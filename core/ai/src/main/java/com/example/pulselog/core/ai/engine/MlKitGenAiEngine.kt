@@ -63,6 +63,6 @@ class MlKitGenAiEngine(
         // Low temperature keeps reflections grounded in the user's data rather than creative.
         const val TEMPERATURE = 0.4f
         const val TOP_K = 16
-        const val MAX_OUTPUT_TOKENS = 256
+        const val MAX_OUTPUT_TOKENS = 384
     }
 }

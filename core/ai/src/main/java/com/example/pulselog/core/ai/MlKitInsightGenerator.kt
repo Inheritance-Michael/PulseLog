@@ -1,76 +1,47 @@
 package com.example.pulselog.core.ai
 
-import com.example.pulselog.core.model.habit.HabitWithProgress
+import com.example.pulselog.core.ai.engine.GenAiEngine
+import com.example.pulselog.core.domain.repository.InsightGenerator
+import com.example.pulselog.core.model.insight.InsightInput
+import com.example.pulselog.core.model.insight.InsightSource
 import com.example.pulselog.core.model.insight.WeeklyInsight
-import com.example.pulselog.core.model.journal.JournalEntry
-import java.time.LocalDate
-import java.util.UUID
-import kotlin.coroutines.cancellation.CancellationException
+import java.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Weekly reflection generator that runs Gemini Nano on-device through ML Kit GenAI (AICore).
+ * Generates the weekly insight with Gemini Nano, fully on-device, via the ML Kit GenAI Prompt API.
  *
- * Flow (PRD, Feature 3):
- * 1. Check model availability.
- * 2. AVAILABLE: run inference and parse the reply. The insight has `generatedByAi = true`.
- * 3. Anything else (DOWNLOADABLE, DOWNLOADING, UNAVAILABLE, an error, or an unusable reply):
- *    delegate to [fallbackGenerator]. This never throws, except for coroutine cancellation.
- *
- * This class never starts a model download; a caller that wants Gemini Nano on a DOWNLOADABLE
- * device should collect [GenAiEngine.downloadModel] itself.
+ * Strict by design: it assumes the model is available and throws if inference fails or the reply
+ * is unusable. Availability checks, timeouts and the fallback live in [AdaptiveInsightGenerator],
+ * which is what the app should use.
  */
 class MlKitInsightGenerator(
-    private val engine: GenAiEngine = MlKitGenAiEngine(),
-    private val clock: Clock = Clock.systemDefaultZone(),
-    private val fallbackGenerator: InsightGenerator = FallbackInsightGenerator(clock),
+    private val engine: GenAiEngine,
+    private val clock: Clock,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : InsightGenerator {
 
-    override suspend fun generateWeeklyInsight(
-        habits: List<HabitWithProgress>,
-        journalEntries: List<JournalEntry>
-    ): WeeklyInsight {
-        return try {
-            // Placeholder: When ML Kit GenAI client is initialized and model is downloaded on-device,
-            // construct the weekly prompt and stream/generate the reflection.
-            val now = LocalDate.now()
-            val start = now.minusDays(7)
-            val topHabit = habits.maxByOrNull { it.streak.current }?.habit?.title
+    override suspend fun generate(input: InsightInput): WeeklyInsight = withContext(dispatcher) {
+        val reply = engine.generate(
+            systemInstruction = WeeklyReflectionPrompt.SYSTEM_INSTRUCTION,
+            prompt = WeeklyReflectionPrompt.build(InsightFacts(input))
+        )
+        val parsed = WeeklyReflectionPrompt.parse(reply) ?: throw UnusableModelOutputException(reply)
 
-        // Nothing to reflect on: skip inference instead of letting the model invent a week.
-        val reflection = if (snapshot.isEmpty) null else generateWithModel(snapshot)
-
-        reflection?.let {
-            WeeklyInsight(
-                id = UUID.randomUUID().toString(),
-                startDate = snapshot.startDate,
-                endDate = snapshot.endDate,
-                summaryText = it.summary,
-                motivationalQuote = it.quote ?: ReflectionQuotes.forWeek(snapshot.startDate),
-                generatedByAi = true,
-                topHabitName = snapshot.topStreakHabit?.title
-            )
-        } ?: fallbackGenerator.generateWeeklyInsight(habits, journalEntries)
-    }
-
-    /** Returns null whenever the on-device model can't give a usable answer. */
-    private suspend fun generateWithModel(snapshot: WeeklySnapshot): ParsedReflection? = try {
-        if (engine.checkStatus() == AiModelStatus.AVAILABLE) {
-            val reply = engine.generate(
-                systemInstruction = WeeklyReflectionPrompt.SYSTEM_INSTRUCTION,
-                prompt = WeeklyReflectionPrompt.build(snapshot)
-            )
-            WeeklyReflectionPrompt.parse(reply)
-        } else {
-            null
-        }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        // AICore errors (GenAiException), unsupported devices, etc. all degrade to the fallback.
-        null
+        WeeklyInsight(
+            periodStart = input.window.from,
+            periodEnd = input.window.to,
+            summaryText = parsed.summary,
+            keyTrends = parsed.trends,
+            actionItems = parsed.actions,
+            source = InsightSource.ON_DEVICE_AI,
+            generatedAt = clock.instant()
+        )
     }
 }
+
+/** The model replied, but without a summary, a trend or an action. */
+class UnusableModelOutputException(reply: String) :
+    IllegalStateException("Model reply could not be parsed (${reply.length} chars)")
