@@ -49,6 +49,8 @@ import com.example.pulselog.feature.insights.navigation.InsightsRoute
 import com.example.pulselog.feature.insights.navigation.insightsScreen
 import com.example.pulselog.feature.journal.navigation.JournalRoute
 import com.example.pulselog.feature.journal.navigation.journalScreen
+import com.example.pulselog.ui.archive.archiveScreen
+import com.example.pulselog.ui.archive.navigateToArchive
 import kotlin.reflect.KClass
 
 private enum class TopLevelDestination(
@@ -154,6 +156,7 @@ fun PulseLogApp(
             habitEditorScreen(onBack = { navController.popBackStack() })
             journalScreen(onBackClick = { navController.popBackStack() })
             insightsScreen(onBackClick = { navController.popBackStack() })
+            archiveScreen(onBack = { navController.popBackStack() })
         }
     }
 
@@ -162,7 +165,7 @@ fun PulseLogApp(
             profile = profile,
             onSave = onSaveProfile,
             onOpenSettings = { /* Wired in Step 8 */ },
-            onOpenArchive = { /* Wired in Step 7 */ },
+            onOpenArchive = { navController.navigateToArchive() },
             onDismiss = { showProfileSheet = false },
         )
     }

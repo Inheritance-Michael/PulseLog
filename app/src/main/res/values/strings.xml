@@ -5,4 +5,21 @@
     <string name="nav_insight">Insights</string>
     <string name="badge_local">Local</string>
     <string name="open_profile_cd">Open profile</string>
+    <string name="back_cd">Back</string>
+    <string name="filter_all">All</string>
+    <string name="delete_action">Delete</string>
+    <string name="cancel_action">Cancel</string>
+    <string name="archive_title">Archived habits</string>
+    <string name="archive_error">Could not load archived habits.</string>
+    <string name="archive_summary">%1$d archived · %2$d total check-ins stored</string>
+    <string name="archive_search_hint">Search title or note…</string>
+    <string name="archive_empty">No archived habits yet.</string>
+    <string name="archive_restore">Restore to Today</string>
+    <string name="archive_logs">Logs</string>
+    <string name="archive_export_csv">Export .csv</string>
+    <string name="archive_export_all">Export all</string>
+    <string name="archive_compact_db">Compact database</string>
+    <string name="archive_no_logs">No logs recorded for this habit.</string>
+    <string name="archive_delete_title">Delete permanently?</string>
+    <string name="archive_delete_body">Remove \"%1$s\" and hide it from your archive. It will be purged after 30 days on compaction.</string>
 </resources>
