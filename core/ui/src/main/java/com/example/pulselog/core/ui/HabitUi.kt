@@ -1,6 +1,8 @@
 package com.example.pulselog.core.ui
 
 import androidx.annotation.DrawableRes
+import com.example.pulselog.core.model.habit.HabitCategory
+import com.example.pulselog.core.model.habit.HabitGlyph
 
 @DrawableRes
 fun HabitGlyph.iconRes(): Int = when (this) {
@@ -14,7 +16,7 @@ fun HabitGlyph.iconRes(): Int = when (this) {
     HabitGlyph.SUNRISE -> R.drawable.ic_wb_twilight
     HabitGlyph.MOON -> R.drawable.ic_bedtime
     HabitGlyph.SNOWFLAKE -> R.drawable.ic_ac_unit
-    HabitGlyph.JOURNAL -> R.drawable.ic_edit_note
+    HabitGlyph.JOURNAL -> R.drawable.edit_note
 }
 
 // Habit.iconKey is a String in the DB; unknown keys fall back instead of crashing
