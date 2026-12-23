@@ -25,3 +25,5 @@ One-line record of judgment calls and repo-vs-doc resolutions made during the UI
 - **Glance Material 3 artifact**: `androidx.glance:glance-material3:1.2.0` is not cached locally and the environment is offline; used `GlanceTheme` directly from cached `glance-appwidget:1.2.0`.
 - **WorkManager offline**: Used cached `androidx.work:work-runtime-ktx:2.7.1` with `CoroutineWorker` + Hilt `@EntryPoint` instead of downloading `hilt-work`.
 - **Offline lifecycle-service alignment**: Forced `androidx.lifecycle:lifecycle-service:2.10.0` in `:app` (cached locally; `2.11.1` wasn't downloaded while offline).
+- **StorageStats field name**: Used existing repo property `sizeByte` (singular) instead of `sizeBytes`.
+- **AiAvailability status row**: Skipped hardware status row in Settings per Reference B ("Skip the status row if it cannot be done quickly") while `origin/feature/core-ai-genai` remains unmerged.
