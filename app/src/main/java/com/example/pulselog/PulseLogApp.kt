@@ -1,7 +1,5 @@
 package com.example.pulselog
 
-import android.net.http.SslCertificate.restoreState
-import android.net.http.SslCertificate.saveState
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
@@ -21,7 +19,13 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.pulselog.feature.insights.ui.InsightsRoute
+import com.example.pulselog.core.ui.PulseIcons
+import com.example.pulselog.feature.dashboard.navigation.DashboardRoute
+import com.example.pulselog.feature.dashboard.navigation.dashboardScreen
+import com.example.pulselog.feature.insights.navigation.InsightsRoute
+import com.example.pulselog.feature.insights.navigation.insightsScreen
+import com.example.pulselog.feature.journal.navigation.JournalRoute
+import com.example.pulselog.feature.journal.navigation.journalScreen
 import kotlin.reflect.KClass
 
 private enum class TopLevelDestination(
@@ -45,6 +49,14 @@ fun PulseLogApp() {
     // Editor and detail screens hide the bar; only the 3 top-level tabs show it
     val showBottomBar = TopLevelDestination.entries.any { destination.isIn(it) }
 
+    val navigateToTopLevel: (Any) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
@@ -52,13 +64,7 @@ fun PulseLogApp() {
                     TopLevelDestination.entries.forEach { top ->
                         NavigationBarItem(
                             selected = destination.isIn(top),
-                            onClick = {
-                                navController.navigate(top.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { navigateToTopLevel(top.route) },
                             // null description: the label already announces it, so no double reading
                             icon = { Icon(painterResource(top.icon), contentDescription = null) },
                             label = { Text(stringResource(top.label)) },
@@ -73,15 +79,12 @@ fun PulseLogApp() {
             startDestination = DashboardRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            dashboardScreen(onNewHabit = { /* NewHabitRoute comes with the editor */ }, onOpenInsights = {
-                navController.navigate(InsightsRoute) {
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            })
-            journalScreen()
-            insightsScreen()
+            dashboardScreen(
+                onNavigateToJournal = { navigateToTopLevel(JournalRoute) },
+                onNavigateToInsights = { navigateToTopLevel(InsightsRoute) },
+            )
+            journalScreen(onBackClick = { navController.popBackStack() })
+            insightsScreen(onBackClick = { navController.popBackStack() })
         }
     }
 }
