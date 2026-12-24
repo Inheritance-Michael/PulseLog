@@ -1,4 +1,4 @@
-package com.example.pulselog.core.ai.functions
+package com.example.pulselog.functions
 
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -9,6 +9,9 @@ import androidx.appfunctions.AppFunctionInvalidArgumentException
 import androidx.appfunctions.AppFunctionSerializable
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
+import com.example.pulselog.core.ai.functions.LogHabitOutcome
+import com.example.pulselog.core.ai.functions.PulseLogActions
+import com.example.pulselog.core.ai.functions.RecordMoodOutcome
 import com.example.pulselog.core.model.journal.ContentError
 import com.example.pulselog.core.model.journal.JournalRules
 import dagger.hilt.EntryPoint
@@ -21,8 +24,9 @@ import java.time.LocalDate
  * PulseLog actions exposed to system assistants (e.g. Gemini) through Android AppFunctions.
  * Everything runs on-device; the assistant calls the app directly.
  *
- * The AppFunctions compiler generates the concrete `PulseLogAppFunctionService` (declared in this
- * module's manifest) and `assets/pulselog_app_functions.xml` from this class. The KDoc on each
+ * Lives in :app because it is an Android entry point (like an Activity); the behaviour is in
+ * :core:ai's [PulseLogActions]. The AppFunctions compiler generates the concrete
+ * `PulseLogAppFunctionService` (declared in the app manifest) and `assets/pulselog_app_functions.xml` from this class. The KDoc on each
  * function is published to the assistant as its description, so keep it user-facing.
  *
  * Requires Android 16 (API 36); on older devices the service is never bound.

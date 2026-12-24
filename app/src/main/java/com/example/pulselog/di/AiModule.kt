@@ -1,10 +1,10 @@
-package com.example.pulselog.core.ai.di
+package com.example.pulselog.di
 
+import com.example.pulselog.core.ai.engine.GenAiEngine
+import com.example.pulselog.core.ai.engine.MlKitGenAiEngine
 import com.example.pulselog.core.ai.insight.AdaptiveInsightGenerator
 import com.example.pulselog.core.ai.insight.FallbackInsightGenerator
 import com.example.pulselog.core.ai.insight.MlKitInsightGenerator
-import com.example.pulselog.core.ai.engine.GenAiEngine
-import com.example.pulselog.core.ai.engine.MlKitGenAiEngine
 import com.example.pulselog.core.domain.repository.InsightGenerator
 import com.example.pulselog.core.domain.repository.PreferencesRepository
 import dagger.Module
