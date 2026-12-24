@@ -46,4 +46,8 @@
     <string name="settings_wipe_confirm_title">Wipe all local data?</string>
     <string name="settings_wipe_confirm_body">This deletes every habit, log, journal entry, and preference on this device. This cannot be undone.</string>
     <string name="settings_license">Licensed under Apache-2.0</string>
+    <string name="reminder_channel_name">Habit reminders</string>
+    <string name="reminder_channel_description">Scheduled daily reminders to check in on your habits.</string>
+    <string name="reminder_notification_body">Time for your scheduled check-in.</string>
+    <string name="reminder_mark_done">Mark done</string>
 </resources>

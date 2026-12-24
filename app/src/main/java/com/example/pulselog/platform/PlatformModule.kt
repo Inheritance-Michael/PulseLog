@@ -17,11 +17,11 @@ abstract class PlatformModule {
 
     @Binds
     @Singleton
-    abstract fun bindReminderScheduler(impl: NoOpReminderScheduler): ReminderScheduler
+    abstract fun bindReminderScheduler(impl: AlarmReminderScheduler): ReminderScheduler
 
     @Binds
     @Singleton
-    abstract fun bindSnapshotScheduler(impl: NoOpSnapshotScheduler): SnapshotScheduler
+    abstract fun bindSnapshotScheduler(impl: WorkManagerSnapshotScheduler): SnapshotScheduler
 
     @Binds
     @Singleton

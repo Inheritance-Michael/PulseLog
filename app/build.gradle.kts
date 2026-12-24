@@ -69,6 +69,7 @@ configurations.all {
         force(
             "androidx.lifecycle:lifecycle-service:2.10.0",
             "androidx.lifecycle:lifecycle-livedata:2.10.0",
+            "androidx.startup:startup-runtime:1.1.1",
         )
     }
 }
@@ -93,6 +94,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
