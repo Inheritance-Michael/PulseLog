@@ -1,6 +1,5 @@
 package com.example.pulselog.core.database
 
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.example.pulselog.core.database.dao.HabitDao
@@ -20,9 +19,8 @@ import com.example.pulselog.core.database.entity.WeeklyInsightEntity
         JournalEntryEntity::class, JournalTagEntity::class,
         WeeklyInsightEntity::class,
     ],
-    version = 1,
+    version = PulseLogDatabase.DB_VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class PulseLogDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
@@ -32,7 +30,9 @@ abstract class PulseLogDatabase : RoomDatabase() {
     abstract fun weeklyInsightDao(): WeeklyInsightDao
 
     companion object{
-        const val DB_VERSION = 2   // @Database(version = DB_VERSION, ...) and the restore check both use it
+        // @Database(version = DB_VERSION, ...) and the restore check both use it.
+        // Version 1 is the baseline schema (schemas/.../1.json); bump it and add an AutoMigration for changes.
+        const val DB_VERSION = 1
         const val DB_NAME = "pulselog.db"
     }
 }
