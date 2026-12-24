@@ -1,14 +1,15 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.insight
 
 import com.example.pulselog.core.ai.engine.AiModelStatus
-import com.example.pulselog.core.domain.repository.PreferencesRepository
+import com.example.pulselog.core.ai.testing.FIXED_CLOCK
+import com.example.pulselog.core.ai.testing.FakeGenAiEngine
+import com.example.pulselog.core.ai.testing.FakePreferencesRepository
+import com.example.pulselog.core.ai.testing.SAMPLE_INPUT
+import com.example.pulselog.core.ai.testing.input
 import com.example.pulselog.core.model.insight.InsightSource
-import com.example.pulselog.core.model.perferences.UserPreferences
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
@@ -19,21 +20,9 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class AdaptiveInsightGeneratorTest {
 
-    private class FakePreferences(
-        var aiEnabled: Boolean = true,
-        var error: Exception? = null
-    ) : PreferencesRepository {
-        override val preferences: Flow<UserPreferences> = flow {
-            error?.let { throw it }
-            emit(UserPreferences(aiReflectionsEnabled = aiEnabled))
-        }
-        override suspend fun update(transform: (UserPreferences) -> UserPreferences) = Unit
-        override suspend fun reset() = Unit
-    }
-
     private val dispatcher = StandardTestDispatcher()
     private val engine = FakeGenAiEngine()
-    private val preferences = FakePreferences()
+    private val preferences = FakePreferencesRepository()
 
     private val generator = AdaptiveInsightGenerator(
         preferences = preferences,

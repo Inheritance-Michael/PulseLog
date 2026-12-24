@@ -1,5 +1,9 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.insight
 
+import com.example.pulselog.core.ai.testing.SAMPLE_INPUT
+import com.example.pulselog.core.ai.testing.VALID_REPLY
+import com.example.pulselog.core.ai.testing.entry
+import com.example.pulselog.core.ai.testing.input
 import com.example.pulselog.core.model.journal.MoodScore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

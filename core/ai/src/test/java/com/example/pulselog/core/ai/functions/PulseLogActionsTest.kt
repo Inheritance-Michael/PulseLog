@@ -1,10 +1,10 @@
 package com.example.pulselog.core.ai.functions
 
-import com.example.pulselog.core.ai.FIXED_CLOCK
-import com.example.pulselog.core.ai.FakeHabitRepository
-import com.example.pulselog.core.ai.FakeJournalRepository
-import com.example.pulselog.core.ai.TODAY
-import com.example.pulselog.core.ai.habit
+import com.example.pulselog.core.ai.testing.FIXED_CLOCK
+import com.example.pulselog.core.ai.testing.FakeHabitRepository
+import com.example.pulselog.core.ai.testing.FakeJournalRepository
+import com.example.pulselog.core.ai.testing.TODAY
+import com.example.pulselog.core.ai.testing.habit
 import com.example.pulselog.core.domain.usecase.LogHabit
 import com.example.pulselog.core.domain.usecase.SaveJournal
 import com.example.pulselog.core.model.journal.ContentError

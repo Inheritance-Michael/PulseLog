@@ -1,8 +1,9 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.testing
 
 import com.example.pulselog.core.domain.repository.HabitRepository
 import com.example.pulselog.core.domain.repository.InsightsRepository
 import com.example.pulselog.core.domain.repository.JournalRepository
+import com.example.pulselog.core.domain.repository.PreferencesRepository
 import com.example.pulselog.core.model.common.DateWindow
 import com.example.pulselog.core.model.habit.Habit
 import com.example.pulselog.core.model.habit.HabitLog
@@ -13,9 +14,11 @@ import com.example.pulselog.core.model.insight.WeeklyInsight
 import com.example.pulselog.core.model.journal.JournalDaySummary
 import com.example.pulselog.core.model.journal.JournalEntry
 import com.example.pulselog.core.model.journal.JournalFilter
+import com.example.pulselog.core.model.perferences.UserPreferences
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
@@ -80,6 +83,18 @@ class FakeInsightsRepository(
     override fun observeHabitMoodStats(window: DateWindow): Flow<List<HabitMoodStat>> = unused()
     override fun observeMoodBaseline(window: DateWindow): Flow<MoodBaseline> = unused()
     override fun observeLatestInsight(): Flow<WeeklyInsight?> = unused()
+}
+
+class FakePreferencesRepository(
+    var aiEnabled: Boolean = true,
+    var error: Exception? = null
+) : PreferencesRepository {
+    override val preferences: Flow<UserPreferences> = flow {
+        error?.let { throw it }
+        emit(UserPreferences(aiReflectionsEnabled = aiEnabled))
+    }
+    override suspend fun update(transform: (UserPreferences) -> UserPreferences) = Unit
+    override suspend fun reset() = Unit
 }
 
 private fun unused(): Nothing = throw UnsupportedOperationException("Not used by these tests")

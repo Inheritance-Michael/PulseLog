@@ -4,6 +4,9 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.pulselog.core.ai.engine.AiModelStatus
 import com.example.pulselog.core.ai.engine.MlKitGenAiEngine
+import com.example.pulselog.core.ai.insight.AdaptiveInsightGenerator
+import com.example.pulselog.core.ai.insight.FallbackInsightGenerator
+import com.example.pulselog.core.ai.insight.MlKitInsightGenerator
 import com.example.pulselog.core.domain.repository.PreferencesRepository
 import com.example.pulselog.core.model.common.DateWindow
 import com.example.pulselog.core.model.habit.Frequency

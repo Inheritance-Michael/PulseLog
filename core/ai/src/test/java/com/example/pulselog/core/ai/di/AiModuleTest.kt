@@ -1,9 +1,9 @@
 package com.example.pulselog.core.ai.di
 
-import com.example.pulselog.core.ai.AdaptiveInsightGenerator
-import com.example.pulselog.core.ai.FIXED_CLOCK
-import com.example.pulselog.core.ai.FakeGenAiEngine
-import com.example.pulselog.core.ai.SAMPLE_INPUT
+import com.example.pulselog.core.ai.insight.AdaptiveInsightGenerator
+import com.example.pulselog.core.ai.testing.FIXED_CLOCK
+import com.example.pulselog.core.ai.testing.FakeGenAiEngine
+import com.example.pulselog.core.ai.testing.SAMPLE_INPUT
 import com.example.pulselog.core.domain.repository.PreferencesRepository
 import com.example.pulselog.core.model.insight.InsightSource
 import com.example.pulselog.core.model.perferences.UserPreferences

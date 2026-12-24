@@ -1,5 +1,9 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.insight
 
+import com.example.pulselog.core.ai.testing.FIXED_CLOCK
+import com.example.pulselog.core.ai.testing.FakeGenAiEngine
+import com.example.pulselog.core.ai.testing.SAMPLE_INPUT
+import com.example.pulselog.core.ai.testing.WEEK
 import com.example.pulselog.core.model.insight.InsightSource
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest

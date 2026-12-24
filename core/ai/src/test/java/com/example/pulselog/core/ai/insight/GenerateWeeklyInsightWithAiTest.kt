@@ -1,13 +1,19 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.insight
 
 import com.example.pulselog.core.ai.engine.AiModelStatus
-import com.example.pulselog.core.domain.repository.PreferencesRepository
+import com.example.pulselog.core.ai.testing.FIXED_CLOCK
+import com.example.pulselog.core.ai.testing.FakeGenAiEngine
+import com.example.pulselog.core.ai.testing.FakeHabitRepository
+import com.example.pulselog.core.ai.testing.FakeInsightsRepository
+import com.example.pulselog.core.ai.testing.FakeJournalRepository
+import com.example.pulselog.core.ai.testing.FakePreferencesRepository
+import com.example.pulselog.core.ai.testing.TODAY
+import com.example.pulselog.core.ai.testing.entry
+import com.example.pulselog.core.ai.testing.habit
 import com.example.pulselog.core.domain.usecase.GenerateWeeklyInsight
 import com.example.pulselog.core.domain.usecase.util.GenerateInsightResult
 import com.example.pulselog.core.model.insight.InsightSource
 import com.example.pulselog.core.model.journal.MoodScore
-import com.example.pulselog.core.model.perferences.UserPreferences
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -28,11 +34,7 @@ class GenerateWeeklyInsightWithAiTest {
         completedDays = (0L..4L).map { TODAY.minusDays(it) }.toSet(),
         completedCounts = mapOf("run" to 5, "read" to 2)
     )
-    private val preferences = object : PreferencesRepository {
-        override val preferences = flowOf(UserPreferences(aiReflectionsEnabled = true))
-        override suspend fun update(transform: (UserPreferences) -> UserPreferences) = Unit
-        override suspend fun reset() = Unit
-    }
+    private val preferences = FakePreferencesRepository()
 
     private fun useCase(engine: FakeGenAiEngine) = GenerateWeeklyInsight(
         habits = habits,

@@ -1,5 +1,11 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.insight
 
+import com.example.pulselog.core.ai.testing.FIXED_CLOCK
+import com.example.pulselog.core.ai.testing.SAMPLE_INPUT
+import com.example.pulselog.core.ai.testing.WEEK
+import com.example.pulselog.core.ai.testing.adherence
+import com.example.pulselog.core.ai.testing.entry
+import com.example.pulselog.core.ai.testing.input
 import com.example.pulselog.core.model.habit.Streak
 import com.example.pulselog.core.model.insight.InsightSource
 import com.example.pulselog.core.model.journal.MoodScore

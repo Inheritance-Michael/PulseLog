@@ -1,4 +1,4 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.insight
 
 /**
  * Builds the Gemini Nano prompt for a weekly insight and parses the model's reply.

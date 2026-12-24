@@ -1,4 +1,4 @@
-package com.example.pulselog.core.ai
+package com.example.pulselog.core.ai.insight
 
 import com.example.pulselog.core.model.insight.HabitAdherence
 import com.example.pulselog.core.model.insight.InsightInput

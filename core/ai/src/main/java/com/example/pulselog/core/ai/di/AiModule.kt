@@ -1,8 +1,8 @@
 package com.example.pulselog.core.ai.di
 
-import com.example.pulselog.core.ai.AdaptiveInsightGenerator
-import com.example.pulselog.core.ai.FallbackInsightGenerator
-import com.example.pulselog.core.ai.MlKitInsightGenerator
+import com.example.pulselog.core.ai.insight.AdaptiveInsightGenerator
+import com.example.pulselog.core.ai.insight.FallbackInsightGenerator
+import com.example.pulselog.core.ai.insight.MlKitInsightGenerator
 import com.example.pulselog.core.ai.engine.GenAiEngine
 import com.example.pulselog.core.ai.engine.MlKitGenAiEngine
 import com.example.pulselog.core.domain.repository.InsightGenerator
