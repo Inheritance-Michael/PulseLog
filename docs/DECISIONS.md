@@ -27,3 +27,6 @@ One-line record of judgment calls and repo-vs-doc resolutions made during the UI
 - **Offline lifecycle-service alignment**: Forced `androidx.lifecycle:lifecycle-service:2.10.0` in `:app` (cached locally; `2.11.1` wasn't downloaded while offline).
 - **StorageStats field name**: Used existing repo property `sizeByte` (singular) instead of `sizeBytes`.
 - **AiAvailability status row**: Skipped hardware status row in Settings per Reference B ("Skip the status row if it cannot be done quickly") while `origin/feature/core-ai-genai` remains unmerged.
+- **Offline startup-runtime alignment**: Forced `androidx.startup:startup-runtime:1.1.1` in `:app` (cached offline; `work-runtime-ktx:2.7.1` requested `1.0.0`).
+- **Merged manifest privacy check**: Confirmed `android.permission.INTERNET` is absent and `android:allowBackup="false"` is set. WorkManager transitively adds `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, and `FOREGROUND_SERVICE`.
+- **README refreshed**: Updated `README.md` with Apache-2.0 badge, `:core:domain`, implemented screens, widget, platform adapters, and `docs/DECISIONS.md` pointer.
