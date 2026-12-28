@@ -3,36 +3,37 @@ package com.example.pulselog.ui.settings
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,9 +43,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,10 +56,15 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.pulselog.BuildConfig
 import com.example.pulselog.R
+import com.example.pulselog.core.domain.repository.OnDeviceAiStatus
 import com.example.pulselog.core.model.backup.ExportFormat
 import com.example.pulselog.core.model.perferences.HapticStrength
 import com.example.pulselog.core.model.perferences.ThemeMode
 import com.example.pulselog.core.ui.PulseIcons
+import com.example.pulselog.core.ui.component.PulseBadge
+import com.example.pulselog.core.ui.component.PulseCard
+import com.example.pulselog.core.ui.component.PulseIconBadge
+import com.example.pulselog.core.ui.theme.PulseTheme
 import kotlinx.serialization.Serializable
 import java.time.DayOfWeek
 import java.time.ZoneId
@@ -86,22 +94,17 @@ private fun SettingsScreenRoot(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
-    var pendingExportFormat by remember { mutableStateOf<ExportFormat?>(null) }
 
     val snapshotCreateLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
-        if (uri != null) {
-            context.contentResolver.openOutputStream(uri)?.let(viewModel::writeSnapshot)
-        }
+        if (uri != null) context.contentResolver.openOutputStream(uri)?.let(viewModel::writeSnapshot)
     }
 
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
-        if (uri != null) {
-            context.contentResolver.openInputStream(uri)?.let(viewModel::restoreFrom)
-        }
+        if (uri != null) context.contentResolver.openInputStream(uri)?.let(viewModel::restoreFrom)
     }
 
     val folderPickerLauncher = rememberLauncherForActivityResult(
@@ -128,32 +131,17 @@ private fun SettingsScreenRoot(
     val exportJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument(ExportFormat.JSON.mime),
     ) { uri ->
-        if (uri != null) {
-            context.contentResolver.openOutputStream(uri)?.let { out ->
-                viewModel.exportData(ExportFormat.JSON, out)
-            }
-        }
-        pendingExportFormat = null
+        if (uri != null) context.contentResolver.openOutputStream(uri)?.let { viewModel.exportData(ExportFormat.JSON, it) }
     }
     val exportCsvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument(ExportFormat.CSV.mime),
     ) { uri ->
-        if (uri != null) {
-            context.contentResolver.openOutputStream(uri)?.let { out ->
-                viewModel.exportData(ExportFormat.CSV, out)
-            }
-        }
-        pendingExportFormat = null
+        if (uri != null) context.contentResolver.openOutputStream(uri)?.let { viewModel.exportData(ExportFormat.CSV, it) }
     }
     val exportMdLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument(ExportFormat.MARKDOWN.mime),
     ) { uri ->
-        if (uri != null) {
-            context.contentResolver.openOutputStream(uri)?.let { out ->
-                viewModel.exportData(ExportFormat.MARKDOWN, out)
-            }
-        }
-        pendingExportFormat = null
+        if (uri != null) context.contentResolver.openOutputStream(uri)?.let { viewModel.exportData(ExportFormat.MARKDOWN, it) }
     }
 
     LaunchedEffect(Unit) {
@@ -181,7 +169,6 @@ private fun SettingsScreenRoot(
         onRestoreSnapshot = { restoreLauncher.launch(arrayOf("*/*")) },
         onPickBackupFolder = { folderPickerLauncher.launch(null) },
         onExport = { format ->
-            pendingExportFormat = format
             when (format) {
                 ExportFormat.JSON -> exportJsonLauncher.launch("pulselog_export.json")
                 ExportFormat.CSV -> exportCsvLauncher.launch("pulselog_export.csv")
@@ -191,7 +178,7 @@ private fun SettingsScreenRoot(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsScreen(
     state: SettingsUiState,
@@ -203,19 +190,47 @@ private fun SettingsScreen(
     onPickBackupFolder: () -> Unit,
     onExport: (ExportFormat) -> Unit,
 ) {
+    val tokens = PulseTheme.tokens
     var showWipeDialog by remember { mutableStateOf(false) }
     var showSnapshotTimePicker by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
-                navigationIcon = {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                modifier = Modifier.statusBarsPadding(),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(PulseIcons.ArrowBack), contentDescription = stringResource(R.string.back_cd))
                     }
-                },
-            )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.settings_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            "Local-First Persistence • Room Schema v1",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Icon(
+                        painterResource(PulseIcons.Shield),
+                        contentDescription = null,
+                        tint = tokens.mint,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -225,13 +240,11 @@ private fun SettingsScreen(
                     .fillMaxSize()
                     .padding(padding),
                 contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            ) { CircularProgressIndicator() }
             is SettingsUiState.Ready -> {
                 val prefs = state.preferences
                 val stats = state.storage
-                val dateFmt = remember { DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.getDefault()) }
+                val dateFmt = remember { DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.getDefault()) }
 
                 LazyColumn(
                     modifier = Modifier
@@ -240,80 +253,113 @@ private fun SettingsScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    // Zero-network guarantee
+                    // Zero-Network Guarantee card (honest — no SQLCipher claim)
                     item {
-                        Card(Modifier.fillMaxWidth()) {
+                        PulseCard(Modifier.fillMaxWidth()) {
                             Row(
                                 Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                                verticalAlignment = Alignment.Top,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                Icon(
-                                    painterResource(PulseIcons.Shield),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                PulseIconBadge(
+                                    iconRes = PulseIcons.Shield,
+                                    tint = tokens.mint,
+                                    containerColor = tokens.deepTeal,
+                                    size = 44.dp,
                                 )
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(
                                         stringResource(R.string.settings_zero_network_title),
                                         style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    PulseBadge(
+                                        text = "Manifest Verified",
+                                        containerColor = tokens.deepTeal,
+                                        contentColor = tokens.mint,
                                     )
                                     Text(
                                         stringResource(R.string.settings_zero_network_body),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        PulseBadge(text = "No INTERNET perm", containerColor = tokens.pillSurface)
+                                        PulseBadge(text = "allowBackup=false", containerColor = tokens.pillSurface)
+                                    }
                                 }
                             }
                         }
                     }
 
-                    // Storage stats
+                    // Database & Snapshots section
                     item {
-                        Card(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(stringResource(R.string.settings_storage_title), style = MaterialTheme.typography.titleMedium)
-                                val kb = (stats.sizeByte / 1024.0)
-                                Text(
-                                    stringResource(
-                                        R.string.settings_storage_summary,
-                                        "%.1f KB".format(kb),
-                                        stats.checkIns,
-                                        stats.journalEntries,
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                "DATABASE & SNAPSHOTS",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text("Room Schema v1", style = MaterialTheme.typography.labelSmall, color = tokens.mint)
                         }
                     }
-
-                    // Snapshots
                     item {
-                        Card(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(stringResource(R.string.settings_snapshots_title), style = MaterialTheme.typography.titleMedium)
-                                val lastSnap = prefs.lastSnapshotAt?.atZone(ZoneId.systemDefault())?.format(dateFmt)
-                                    ?: stringResource(R.string.settings_snapshot_never)
-                                Text(
-                                    stringResource(R.string.settings_last_snapshot, lastSnap),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                        PulseCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    val kb = stats.sizeByte / 1024.0
+                                    val sizeText = if (kb >= 1024) "%.1f MB".format(kb / 1024.0) else "%.1f KB".format(kb)
+                                    MiniStatBox("Storage", sizeText, tokens.mint, Modifier.weight(1f))
+                                    MiniStatBox("Check-ins", stats.checkIns.toString(), tokens.amber, Modifier.weight(1f))
+                                    MiniStatBox("Micro-Logs", stats.journalEntries.toString(), tokens.sky, Modifier.weight(1f))
+                                }
+
                                 Button(
                                     onClick = onCreateSnapshot,
                                     enabled = !state.isBusy,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                 ) {
-                                    Text(stringResource(R.string.settings_create_snapshot))
+                                    Icon(painterResource(PulseIcons.Save), contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Text("  Create Local Snapshot (.sqlite)", fontWeight = FontWeight.Bold)
                                 }
-                                OutlinedButton(
+
+                                val lastSnap = prefs.lastSnapshotAt?.atZone(ZoneId.systemDefault())?.format(dateFmt)
+                                    ?: stringResource(R.string.settings_snapshot_never)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("Last snapshot", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(lastSnap, style = MaterialTheme.typography.labelMedium, color = tokens.mint)
+                                }
+
+                                Surface(
                                     onClick = onRestoreSnapshot,
                                     enabled = !state.isBusy,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = tokens.pillSurface,
+                                    border = BorderStroke(1.dp, tokens.cardBorder),
                                 ) {
-                                    Text(stringResource(R.string.settings_restore_snapshot))
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Icon(painterResource(PulseIcons.Refresh), contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text(stringResource(R.string.settings_restore_snapshot), style = MaterialTheme.typography.titleSmall)
+                                        }
+                                        PulseBadge(text = "Safe Verify", containerColor = tokens.recessedSurface)
+                                    }
                                 }
+
                                 Row(
                                     Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -322,7 +368,7 @@ private fun SettingsScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text(stringResource(R.string.settings_auto_snapshot), style = MaterialTheme.typography.titleSmall)
                                         Text(
-                                            "%02d:%02d".format(prefs.autoSnapshotMinuteOfDay / 60, prefs.autoSnapshotMinuteOfDay % 60),
+                                            "Daily at %02d:%02d".format(prefs.autoSnapshotMinuteOfDay / 60, prefs.autoSnapshotMinuteOfDay % 60),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -335,17 +381,14 @@ private fun SettingsScreen(
                                     Switch(
                                         checked = prefs.autoSnapshotEnabled,
                                         onCheckedChange = { enabled ->
-                                            if (enabled && prefs.backupFolderUri == null) {
-                                                onPickBackupFolder()
-                                            } else {
-                                                onEvent(
-                                                    SettingsEvent.AutoSnapshotChanged(
-                                                        enabled = enabled,
-                                                        minuteOfDay = prefs.autoSnapshotMinuteOfDay,
-                                                        folderUri = prefs.backupFolderUri,
-                                                    ),
-                                                )
-                                            }
+                                            if (enabled && prefs.backupFolderUri == null) onPickBackupFolder()
+                                            else onEvent(
+                                                SettingsEvent.AutoSnapshotChanged(
+                                                    enabled = enabled,
+                                                    minuteOfDay = prefs.autoSnapshotMinuteOfDay,
+                                                    folderUri = prefs.backupFolderUri,
+                                                ),
+                                            )
                                         },
                                     )
                                 }
@@ -353,18 +396,187 @@ private fun SettingsScreen(
                         }
                     }
 
-                    // Exports
+                    // Exports rows matching Image 8
                     item {
-                        Card(Modifier.fillMaxWidth()) {
+                        PulseCard(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(stringResource(R.string.settings_exports_title), style = MaterialTheme.typography.titleMedium)
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ExportFormat.entries.forEach { format ->
-                                        OutlinedButton(
-                                            onClick = { onExport(format) },
-                                            enabled = !state.isBusy,
-                                        ) {
-                                            Text(format.name)
+                                Text(stringResource(R.string.settings_exports_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                ExportRow("Full JSON Backup", ".json", "All habits, logs, and reflections", tokens.mint) {
+                                    onExport(ExportFormat.JSON)
+                                }
+                                ExportRow("Tabular Habit Matrix", ".csv", "Spreadsheet-ready streaks & logs", tokens.sky) {
+                                    onExport(ExportFormat.CSV)
+                                }
+                                ExportRow("Markdown Journal Pack", ".md", "Formatted for Obsidian & Logseq", tokens.amber) {
+                                    onExport(ExportFormat.MARKDOWN)
+                                }
+                            }
+                        }
+                    }
+
+                    // System Intelligence (:core:ai) — REAL status!
+                    item {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "SYSTEM INTELLIGENCE",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            PulseBadge(text = "Offline NPU", containerColor = tokens.sky.copy(alpha = 0.14f), contentColor = tokens.sky)
+                        }
+                    }
+                    item {
+                        val statusLabel = when (state.aiStatus) {
+                            OnDeviceAiStatus.AVAILABLE -> "Available (Gemini Nano)"
+                            OnDeviceAiStatus.DOWNLOADABLE -> "Model downloadable"
+                            OnDeviceAiStatus.DOWNLOADING -> "Model downloading"
+                            OnDeviceAiStatus.UNAVAILABLE -> "Using rule-based fallback"
+                        }
+                        val statusColor = if (state.aiStatus == OnDeviceAiStatus.AVAILABLE) tokens.mint else tokens.amber
+                        PulseCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    PulseIconBadge(iconRes = PulseIcons.Sparkles, tint = tokens.sky, size = 38.dp, iconSize = 18.dp)
+                                    Column(Modifier.weight(1f)) {
+                                        Text("Gemini Nano / AICore", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            "On-device weekly reflection synthesis",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Switch(
+                                        checked = prefs.aiReflectionsEnabled,
+                                        onCheckedChange = { onEvent(SettingsEvent.AiReflectionsChanged(it)) },
+                                    )
+                                }
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = tokens.recessedSurface,
+                                    border = BorderStroke(1.dp, tokens.cardBorder),
+                                ) {
+                                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text("Hardware Status:", style = MaterialTheme.typography.labelMedium)
+                                            Text(statusLabel, style = MaterialTheme.typography.labelMedium, color = statusColor)
+                                        }
+                                        Text(
+                                            "Deterministic heuristic fallback in :core:ai guarantees weekly summaries work on every device.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Appearance & Touch
+                    item {
+                        Text(
+                            "APPEARANCE & TOUCH",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    item {
+                        PulseCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.labelLarge)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        ThemeMode.entries.forEach { mode ->
+                                            val sel = prefs.theme == mode
+                                            Surface(
+                                                onClick = { onEvent(SettingsEvent.ThemeChanged(mode)) },
+                                                modifier = Modifier.weight(1f),
+                                                shape = CircleShape,
+                                                color = if (sel) tokens.deepTeal else tokens.recessedSurface,
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    if (sel) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else tokens.cardBorder,
+                                                ),
+                                            ) {
+                                                Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                                    Text(
+                                                        mode.name.lowercase().replaceFirstChar { it.uppercase() },
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        color = if (sel) tokens.mint else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(stringResource(R.string.settings_haptics_label), style = MaterialTheme.typography.labelLarge)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        HapticStrength.entries.forEach { strength ->
+                                            val sel = prefs.haptics == strength
+                                            Surface(
+                                                onClick = { onEvent(SettingsEvent.HapticsChanged(strength)) },
+                                                modifier = Modifier.weight(1f),
+                                                shape = CircleShape,
+                                                color = if (sel) tokens.deepTeal else tokens.recessedSurface,
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    if (sel) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else tokens.cardBorder,
+                                                ),
+                                            ) {
+                                                Box(Modifier.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                                                    Text(
+                                                        strength.name.lowercase().replaceFirstChar { it.uppercase() },
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = if (sel) tokens.mint else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 1,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Column {
+                                        Text(stringResource(R.string.settings_first_day_label), style = MaterialTheme.typography.labelLarge)
+                                        Text("Affects week strip & heatmaps", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        listOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY).forEach { day ->
+                                            val sel = prefs.firstDayOfWeek == day
+                                            Surface(
+                                                onClick = { onEvent(SettingsEvent.FirstDayChanged(day)) },
+                                                shape = CircleShape,
+                                                color = if (sel) tokens.deepTeal else tokens.recessedSurface,
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    if (sel) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else tokens.cardBorder,
+                                                ),
+                                            ) {
+                                                Text(
+                                                    day.getDisplayName(TextStyle.FULL, Locale.getDefault()),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = if (sel) tokens.mint else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -372,89 +584,37 @@ private fun SettingsScreen(
                         }
                     }
 
-                    // System intelligence
+                    // Maintenance & Destructive (NO fake cache button!)
                     item {
-                        Card(Modifier.fillMaxWidth()) {
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.settings_ai_title), style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        stringResource(R.string.settings_ai_subtitle),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Switch(
-                                    checked = prefs.aiReflectionsEnabled,
-                                    onCheckedChange = { onEvent(SettingsEvent.AiReflectionsChanged(it)) },
-                                )
-                            }
-                        }
+                        Text(
+                            "MAINTENANCE & DESTRUCTIVE",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
                     }
-
-                    // Appearance
                     item {
-                        Card(Modifier.fillMaxWidth()) {
+                        PulseCard(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.titleMedium)
-
-                                Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.labelLarge)
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ThemeMode.entries.forEach { mode ->
-                                        FilterChip(
-                                            selected = prefs.theme == mode,
-                                            onClick = { onEvent(SettingsEvent.ThemeChanged(mode)) },
-                                            label = { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }) },
-                                        )
-                                    }
-                                }
-
-                                Text(stringResource(R.string.settings_haptics_label), style = MaterialTheme.typography.labelLarge)
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    HapticStrength.entries.forEach { strength ->
-                                        FilterChip(
-                                            selected = prefs.haptics == strength,
-                                            onClick = { onEvent(SettingsEvent.HapticsChanged(strength)) },
-                                            label = { Text(strength.name.lowercase().replaceFirstChar { it.uppercase() }) },
-                                        )
-                                    }
-                                }
-
-                                Text(stringResource(R.string.settings_first_day_label), style = MaterialTheme.typography.labelLarge)
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    listOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY, DayOfWeek.SATURDAY).forEach { day ->
-                                        FilterChip(
-                                            selected = prefs.firstDayOfWeek == day,
-                                            onClick = { onEvent(SettingsEvent.FirstDayChanged(day)) },
-                                            label = { Text(day.getDisplayName(TextStyle.FULL, Locale.getDefault())) },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Maintenance
-                    item {
-                        Card(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(stringResource(R.string.settings_maintenance_title), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "Removes every habit, log, reflection, and preference stored on this device.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                                 Button(
                                     onClick = { showWipeDialog = true },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error,
-                                        contentColor = MaterialTheme.colorScheme.onError,
+                                        containerColor = tokens.dangerContainer,
+                                        contentColor = tokens.onDangerContainer,
                                     ),
                                     enabled = !state.isBusy,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                 ) {
-                                    Text(stringResource(R.string.settings_wipe_all))
+                                    Icon(painterResource(PulseIcons.Delete), contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Text("  Wipe All Local Data", fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -467,6 +627,7 @@ private fun SettingsScreen(
                                 .fillMaxWidth()
                                 .padding(vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
                                 "PulseLog v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
@@ -474,7 +635,7 @@ private fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                stringResource(R.string.settings_license),
+                                "Open-Source Showcase • Apache-2.0 License",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -494,11 +655,10 @@ private fun SettingsScreen(
                         confirmButton = {
                             TextButton(
                                 onClick = {
-                                    val min = timePickerState.hour * 60 + timePickerState.minute
                                     onEvent(
                                         SettingsEvent.AutoSnapshotChanged(
                                             enabled = prefs.autoSnapshotEnabled,
-                                            minuteOfDay = min,
+                                            minuteOfDay = timePickerState.hour * 60 + timePickerState.minute,
                                             folderUri = prefs.backupFolderUri,
                                         ),
                                     )
@@ -507,9 +667,7 @@ private fun SettingsScreen(
                             ) { Text("OK") }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showSnapshotTimePicker = false }) {
-                                Text(stringResource(R.string.cancel_action))
-                            }
+                            TextButton(onClick = { showSnapshotTimePicker = false }) { Text(stringResource(R.string.cancel_action)) }
                         },
                     )
                 }
@@ -532,10 +690,62 @@ private fun SettingsScreen(
                 ) { Text(stringResource(R.string.settings_wipe_all)) }
             },
             dismissButton = {
-                TextButton(onClick = { showWipeDialog = false }) {
-                    Text(stringResource(R.string.cancel_action))
-                }
+                TextButton(onClick = { showWipeDialog = false }) { Text(stringResource(R.string.cancel_action)) }
             },
         )
+    }
+}
+
+@Composable
+private fun MiniStatBox(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    val tokens = PulseTheme.tokens
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = tokens.recessedSurface,
+        border = BorderStroke(1.dp, tokens.cardBorder),
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ExportRow(
+    title: String,
+    ext: String,
+    subtitle: String,
+    accent: Color,
+    onClick: () -> Unit,
+) {
+    val tokens = PulseTheme.tokens
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = tokens.recessedSurface,
+        border = BorderStroke(1.dp, tokens.cardBorder),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            PulseIconBadge(iconRes = PulseIcons.Download, tint = accent, size = 36.dp, iconSize = 17.dp, circle = false)
+            Column(Modifier.weight(1f)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(ext, style = MaterialTheme.typography.labelSmall, color = accent)
+                }
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(painterResource(PulseIcons.Share), contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }

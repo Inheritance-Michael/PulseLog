@@ -21,4 +21,14 @@ object PulseIcons {
     @DrawableRes val ArrowDown = R.drawable.ic_arrow_down
     @DrawableRes val Search = R.drawable.ic_search
     @DrawableRes val Delete = R.drawable.ic_delete
+    @DrawableRes val Close = R.drawable.ic_close
+    @DrawableRes val Share = R.drawable.ic_share
+    @DrawableRes val Refresh = R.drawable.ic_refresh
+    @DrawableRes val Download = R.drawable.ic_download
+    @DrawableRes val Lock = R.drawable.ic_lock
+    @DrawableRes val Save = R.drawable.ic_save
+    @DrawableRes val Sparkles = R.drawable.ic_sparkles
+    @DrawableRes val Notifications = R.drawable.ic_notifications
+    @DrawableRes val Sprout = R.drawable.ic_sprout
+    @DrawableRes val Widgets = R.drawable.ic_widgets
 }

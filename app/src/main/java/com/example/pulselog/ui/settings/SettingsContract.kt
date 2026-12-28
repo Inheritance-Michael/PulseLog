@@ -1,5 +1,6 @@
 package com.example.pulselog.ui.settings
 
+import com.example.pulselog.core.domain.repository.OnDeviceAiStatus
 import com.example.pulselog.core.model.backup.StorageStats
 import com.example.pulselog.core.model.perferences.HapticStrength
 import com.example.pulselog.core.model.perferences.ThemeMode
@@ -11,6 +12,7 @@ sealed interface SettingsUiState {
     data class Ready(
         val preferences: UserPreferences,
         val storage: StorageStats,
+        val aiStatus: OnDeviceAiStatus = OnDeviceAiStatus.UNAVAILABLE,
         val isBusy: Boolean = false,
     ) : SettingsUiState
 }

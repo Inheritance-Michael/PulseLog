@@ -2,22 +2,29 @@ package com.example.pulselog
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,8 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -39,8 +49,10 @@ import androidx.navigation.compose.rememberNavController
 import com.example.pulselog.core.model.perferences.Avatar
 import com.example.pulselog.core.model.perferences.UserProfile
 import com.example.pulselog.core.ui.PulseIcons
+import com.example.pulselog.core.ui.component.PulseBadge
 import com.example.pulselog.core.ui.component.ProfileSheet
 import com.example.pulselog.core.ui.drawableRes
+import com.example.pulselog.core.ui.theme.PulseTheme
 import com.example.pulselog.feature.dashboard.editor.habitEditorScreen
 import com.example.pulselog.feature.dashboard.editor.navigateToHabitEditor
 import com.example.pulselog.feature.dashboard.navigation.DashboardRoute
@@ -69,7 +81,6 @@ private enum class TopLevelDestination(
 private fun NavDestination?.isIn(top: TopLevelDestination) =
     this?.hierarchy?.any { it.hasRoute(top.routeClass) } == true
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PulseLogApp(
     profile: UserProfile,
@@ -79,6 +90,7 @@ fun PulseLogApp(
     val destination = navController.currentBackStackEntryAsState().value?.destination
     val showChrome = TopLevelDestination.entries.any { destination.isIn(it) }
     var showProfileSheet by rememberSaveable { mutableStateOf(false) }
+    val tokens = PulseTheme.tokens
 
     val navigateToTopLevel: (Any) -> Unit = { route ->
         navController.navigate(route) {
@@ -89,57 +101,117 @@ fun PulseLogApp(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (showChrome) {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.app_name)) },
-                    actions = {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier.padding(end = 4.dp),
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
+                    modifier = Modifier.statusBarsPadding(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(58.dp)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            PulseBadge(
+                                text = stringResource(R.string.badge_local),
+                                containerColor = tokens.deepTeal.copy(alpha = 0.7f),
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                leadingIconRes = PulseIcons.Shield,
+                            )
+                            IconButton(
+                                onClick = { showProfileSheet = true },
+                                modifier = Modifier.size(48.dp),
                             ) {
-                                Icon(
-                                    painter = painterResource(PulseIcons.Shield),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                                Text(
-                                    text = stringResource(R.string.badge_local),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                Image(
+                                    painter = painterResource(profile.avatar.drawableRes()),
+                                    contentDescription = stringResource(R.string.open_profile_cd),
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .border(
+                                            BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                                            CircleShape,
+                                        ),
                                 )
                             }
                         }
-                        IconButton(onClick = { showProfileSheet = true }) {
-                            Image(
-                                painter = painterResource(profile.avatar.drawableRes()),
-                                contentDescription = stringResource(R.string.open_profile_cd),
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape),
-                            )
-                        }
-                    },
-                )
+                    }
+                }
             }
         },
         bottomBar = {
             if (showChrome) {
-                NavigationBar {
-                    TopLevelDestination.entries.forEach { top ->
-                        NavigationBarItem(
-                            selected = destination.isIn(top),
-                            onClick = { navigateToTopLevel(top.route) },
-                            icon = { Icon(painterResource(top.icon), contentDescription = null) },
-                            label = { Text(stringResource(top.label)) },
-                        )
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.navigationBarsPadding(),
+                ) {
+                    Column {
+                        HorizontalDivider(color = tokens.cardBorder, thickness = 1.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(68.dp)
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            TopLevelDestination.entries.forEach { top ->
+                                val selected = destination.isIn(top)
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(CircleShape)
+                                        .clickable(role = Role.Tab) { navigateToTopLevel(top.route) }
+                                        .padding(vertical = 6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(CircleShape)
+                                            .background(if (selected) tokens.deepTeal else Color.Transparent)
+                                            .padding(horizontal = 20.dp, vertical = 4.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(top.icon),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(22.dp),
+                                            tint = if (selected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                        )
+                                    }
+                                    Text(
+                                        text = stringResource(top.label),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

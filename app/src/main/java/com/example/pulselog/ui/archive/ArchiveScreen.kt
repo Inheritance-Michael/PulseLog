@@ -2,7 +2,9 @@ package com.example.pulselog.ui.archive
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,17 +18,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,12 +36,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,9 +66,13 @@ import androidx.navigation.compose.composable
 import com.example.pulselog.R
 import com.example.pulselog.core.model.habit.ArchivedHabit
 import com.example.pulselog.core.ui.PulseIcons
+import com.example.pulselog.core.ui.component.PulseBadge
+import com.example.pulselog.core.ui.component.PulseCard
+import com.example.pulselog.core.ui.component.PulseIconBadge
 import com.example.pulselog.core.ui.glyphOf
 import com.example.pulselog.core.ui.iconRes
 import com.example.pulselog.core.ui.label
+import com.example.pulselog.core.ui.theme.PulseTheme
 import kotlinx.serialization.Serializable
 import java.time.Duration
 import java.time.Instant
@@ -129,7 +137,7 @@ private fun ArchiveScreenRoot(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ArchiveScreen(
     state: ArchiveUiState,
@@ -139,18 +147,50 @@ private fun ArchiveScreen(
     onExportSingle: (String, String) -> Unit,
     onExportAll: () -> Unit,
 ) {
+    val tokens = PulseTheme.tokens
     var habitToDelete by remember { mutableStateOf<ArchivedHabit?>(null) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.archive_title)) },
-                navigationIcon = {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                modifier = Modifier.statusBarsPadding(),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(PulseIcons.ArrowBack), contentDescription = stringResource(R.string.back_cd))
                     }
-                },
-            )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.archive_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            PulseBadge(
+                                text = "Dormant",
+                                containerColor = tokens.deepTeal,
+                                contentColor = tokens.mint,
+                            )
+                        }
+                        Text(
+                            text = "Preserved locally in Room SQLite",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -170,43 +210,113 @@ private fun ArchiveScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        // Dormant State banner matching Image 3
                         item {
-                            Text(
-                                stringResource(
-                                    R.string.archive_summary,
-                                    state.totalArchived,
-                                    state.totalCheckIns,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            PulseCard(Modifier.fillMaxWidth()) {
+                                Column(
+                                    Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.Top,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        PulseIconBadge(
+                                            iconRes = PulseIcons.Archive,
+                                            tint = tokens.mint,
+                                            containerColor = tokens.deepTeal,
+                                            circle = false,
+                                        )
+                                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(
+                                                "Dormant State • Zero Data Loss",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                            Text(
+                                                "Archived habits keep all past check-ins and streaks stored locally without cluttering Today or scheduling reminders.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        PulseBadge(
+                                            text = "${state.totalArchived} Archived",
+                                            containerColor = tokens.pillSurface,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                            leadingIconRes = PulseIcons.Archive,
+                                        )
+                                        PulseBadge(
+                                            text = "${state.totalCheckIns} Check-ins",
+                                            containerColor = tokens.pillSurface,
+                                            contentColor = tokens.sky,
+                                            leadingIconRes = PulseIcons.Check,
+                                        )
+                                    }
+                                }
+                            }
                         }
+
+                        // Search bar
                         item {
                             OutlinedTextField(
                                 value = state.query,
                                 onValueChange = { onEvent(ArchiveEvent.QueryChanged(it)) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
+                                shape = CircleShape,
                                 placeholder = { Text(stringResource(R.string.archive_search_hint)) },
                                 leadingIcon = { Icon(painterResource(PulseIcons.Search), contentDescription = null) },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    unfocusedBorderColor = tokens.cardBorder,
+                                ),
                             )
                         }
+
+                        // Category pills
                         if (state.categories.size > 1) {
                             item {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     item {
-                                        FilterChip(
-                                            selected = state.selectedCategory == null,
+                                        val sel = state.selectedCategory == null
+                                        Surface(
                                             onClick = { onEvent(ArchiveEvent.CategorySelected(null)) },
-                                            label = { Text(stringResource(R.string.filter_all)) },
-                                        )
+                                            shape = CircleShape,
+                                            color = if (sel) tokens.deepTeal else MaterialTheme.colorScheme.surfaceContainer,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (sel) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else tokens.cardBorder,
+                                            ),
+                                        ) {
+                                            Text(
+                                                "All (${state.totalArchived})",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = if (sel) tokens.mint else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                            )
+                                        }
                                     }
                                     items(state.categories) { cat ->
-                                        FilterChip(
-                                            selected = state.selectedCategory == cat,
+                                        val sel = state.selectedCategory == cat
+                                        Surface(
                                             onClick = { onEvent(ArchiveEvent.CategorySelected(cat)) },
-                                            label = { Text(cat.label()) },
-                                        )
+                                            shape = CircleShape,
+                                            color = if (sel) tokens.deepTeal else MaterialTheme.colorScheme.surfaceContainer,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (sel) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else tokens.cardBorder,
+                                            ),
+                                        ) {
+                                            Text(
+                                                cat.label(),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = if (sel) tokens.mint else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -214,12 +324,14 @@ private fun ArchiveScreen(
 
                         if (state.items.isEmpty()) {
                             item {
-                                Text(
-                                    stringResource(R.string.archive_empty),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(vertical = 32.dp),
-                                )
+                                PulseCard(Modifier.fillMaxWidth()) {
+                                    Text(
+                                        stringResource(R.string.archive_empty),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(24.dp),
+                                    )
+                                }
                             }
                         } else {
                             items(state.items, key = { it.habit.id }) { item ->
@@ -233,23 +345,69 @@ private fun ArchiveScreen(
                             }
                         }
 
+                        // Archive Maintenance card matching Image 3
                         item {
-                            HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                OutlinedButton(
-                                    onClick = onExportAll,
-                                    modifier = Modifier.weight(1f),
+                            PulseCard(Modifier.fillMaxWidth()) {
+                                Column(
+                                    Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    Text(stringResource(R.string.archive_export_all))
-                                }
-                                OutlinedButton(
-                                    onClick = { onEvent(ArchiveEvent.CompactDb) },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(stringResource(R.string.archive_compact_db))
+                                    Text(
+                                        "Archive Maintenance",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        "Local-first data governance & SQLite compaction",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Surface(
+                                        onClick = onExportAll,
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = tokens.recessedSurface,
+                                        border = BorderStroke(1.dp, tokens.cardBorder),
+                                    ) {
+                                        Row(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            ) {
+                                                Icon(painterResource(PulseIcons.Download), contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Export All (.csv)", style = MaterialTheme.typography.titleSmall)
+                                            }
+                                            Icon(painterResource(PulseIcons.ArrowForward), contentDescription = null, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                    Surface(
+                                        onClick = { onEvent(ArchiveEvent.CompactDb) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = tokens.recessedSurface,
+                                        border = BorderStroke(1.dp, tokens.cardBorder),
+                                    ) {
+                                        Row(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            ) {
+                                                Icon(painterResource(PulseIcons.Refresh), contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text(stringResource(R.string.archive_compact_db), style = MaterialTheme.typography.titleSmall)
+                                            }
+                                            Icon(painterResource(PulseIcons.ArrowForward), contentDescription = null, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -263,7 +421,8 @@ private fun ArchiveScreen(
                                     .padding(horizontal = 24.dp, vertical = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Text(title, style = MaterialTheme.typography.titleLarge)
+                                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                HorizontalDivider(color = tokens.cardBorder)
                                 if (state.logs.isEmpty()) {
                                     Text(
                                         stringResource(R.string.archive_no_logs),
@@ -279,8 +438,7 @@ private fun ArchiveScreen(
                                             Text(
                                                 if (log.completed) "Done (${log.progress})" else "${log.progress}",
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = if (log.completed) MaterialTheme.colorScheme.primary
-                                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                color = if (log.completed) tokens.mint else MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
                                     }
@@ -324,56 +482,82 @@ private fun ArchivedHabitCard(
     onOpenLogs: () -> Unit,
     onExportCsv: () -> Unit,
 ) {
+    val tokens = PulseTheme.tokens
     val habit = item.habit
+    val accent = Color(habit.accentColor)
     val daysAgo = habit.archivedAt?.let { Duration.between(it, Instant.now()).toDays().coerceAtLeast(0) } ?: 0
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    PulseCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(
-                    Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(habit.accentColor).copy(alpha = 0.25f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(glyphOf(habit.iconKey).iconRes()), contentDescription = null)
-                }
+                PulseIconBadge(
+                    iconRes = glyphOf(habit.iconKey).iconRes(),
+                    tint = accent,
+                    circle = false,
+                    size = 44.dp,
+                )
                 Column(Modifier.weight(1f)) {
-                    Text(habit.title, style = MaterialTheme.typography.titleMedium)
+                    Text(habit.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        "${habit.category.label()} · archived ${daysAgo}d ago",
+                        "${habit.category.label()} • Archived ${daysAgo}d ago",
                         style = MaterialTheme.typography.bodySmall,
+                        color = accent,
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column {
+                    Text("Peak Streak", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${item.longestStreak} Days", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = tokens.amber)
+                }
+                Column {
+                    Text("Total Logged", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${item.totalSessions} sessions", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("Consistency", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "${(item.consistency * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accent,
+                    )
+                }
+            }
+
+            // Historical Trace (Last 60 Days)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        "Historical Trace (Last 60 Days)",
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-            }
-
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Peak ${item.longestStreak}d", style = MaterialTheme.typography.labelMedium)
-                Text("${item.totalSessions} sessions", style = MaterialTheme.typography.labelMedium)
-                Text("${(item.consistency * 100).roundToInt()}% consistency", style = MaterialTheme.typography.labelMedium)
-            }
-
-            // 60-day dot trace
-            val dates = item.traceWindow.dates().toList()
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                dates.forEach { d ->
-                    Box(
-                        Modifier
-                            .size(8.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(
-                                if (d in item.traceDone) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.surfaceVariant,
-                            ),
+                    Text(
+                        "${(item.consistency * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
                     )
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    item.traceWindow.dates().toList().forEach { d ->
+                        Box(
+                            Modifier
+                                .size(9.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(if (d in item.traceDone) accent else tokens.recessedSurface),
+                        )
+                    }
                 }
             }
 
@@ -385,14 +569,40 @@ private fun ArchivedHabitCard(
                 )
             }
 
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onRestore) { Text(stringResource(R.string.archive_restore)) }
-                TextButton(onClick = onOpenLogs) { Text(stringResource(R.string.archive_logs)) }
-                TextButton(onClick = onExportCsv) { Text(stringResource(R.string.archive_export_csv)) }
-                TextButton(
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = onRestore,
+                    modifier = Modifier.weight(1.4f),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text(stringResource(R.string.archive_restore), fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                OutlinedButton(
                     onClick = onDelete,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text(stringResource(R.string.delete_action)) }
+                    modifier = Modifier.weight(0.9f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, tokens.cardBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text(stringResource(R.string.delete_action), maxLines = 1)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(
+                    text = stringResource(R.string.archive_logs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = tokens.sky,
+                    modifier = Modifier.clickable(onClick = onOpenLogs),
+                )
+                Text(
+                    text = stringResource(R.string.archive_export_csv),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable(onClick = onExportCsv),
+                )
             }
         }
     }

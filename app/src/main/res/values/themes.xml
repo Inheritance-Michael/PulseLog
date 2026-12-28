@@ -3,7 +3,7 @@
     <style name="Theme.PulseLog" parent="android:Theme.Material.Light.NoActionBar" />
 
     <style name="Theme.PulseLog.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#FEF7FF</item>
+        <item name="windowSplashScreenBackground">#F3F7F6</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.PulseLog</item>
     </style>

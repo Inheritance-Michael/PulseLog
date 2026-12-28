@@ -1,5 +1,6 @@
 package com.example.pulselog
 
+import com.example.pulselog.core.ai.insight.FallbackInsightGenerator
 import com.example.pulselog.core.model.common.AccentTone
 import com.example.pulselog.core.model.common.DateWindow
 import com.example.pulselog.core.model.habit.Frequency
@@ -20,7 +21,6 @@ import com.example.pulselog.core.model.journal.JournalEntry
 import com.example.pulselog.core.model.journal.JournalRules
 import com.example.pulselog.core.model.journal.MoodScore
 import com.example.pulselog.core.model.perferences.ProfileRules
-import com.example.pulselog.platform.RuleBasedInsightGenerator
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -80,7 +80,7 @@ class PulseLogRulesAndGeneratorsTest {
 
     @Test
     fun reminderCalculatorReturnsNextScheduledTriggerOrNull() {
-        val now = ZonedDateTime.of(2026, 12, 29, 8, 0, 0, 0, ZoneOffset.UTC) // Tuesday
+        val now = ZonedDateTime.of(2026, 12, 29, 8, 0, 0, 0, ZoneOffset.UTC)
         val habit = Habit(
             id = "h1",
             title = "Stretch",
@@ -107,8 +107,8 @@ class PulseLogRulesAndGeneratorsTest {
     }
 
     @Test
-    fun ruleBasedInsightGeneratorProducesDeterministicFallback() = runBlocking {
-        val generator = RuleBasedInsightGenerator(fixedClock)
+    fun coreAiFallbackInsightGeneratorProducesDeterministicFallback() = runBlocking {
+        val generator = FallbackInsightGenerator(fixedClock)
         val today = LocalDate.of(2026, 12, 29)
         val window = DateWindow(today.minusDays(6), today)
         val habit = Habit(
@@ -137,8 +137,7 @@ class PulseLogRulesAndGeneratorsTest {
         )
         val result = generator.generate(input)
         assertEquals(InsightSource.FALLBACK, result.source)
-        assertTrue(result.summaryText.contains("Hydration"))
-        assertTrue(result.summaryText.contains("4-day active streak"))
+        assertTrue(result.summaryText.contains("4-day streak"))
         assertEquals(fixedClock.instant(), result.generatedAt)
     }
 }

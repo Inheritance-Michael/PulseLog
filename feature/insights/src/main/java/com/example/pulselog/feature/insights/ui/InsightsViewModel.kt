@@ -2,6 +2,8 @@ package com.example.pulselog.feature.insights.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pulselog.core.domain.repository.AiAvailability
+import com.example.pulselog.core.domain.repository.OnDeviceAiStatus
 import com.example.pulselog.core.domain.usecase.GenerateWeeklyInsight
 import com.example.pulselog.core.domain.usecase.ObserveInsight
 import com.example.pulselog.core.domain.usecase.ObserveLatestInsight
@@ -27,10 +29,19 @@ class InsightsViewModel @Inject constructor(
     private val observeInsight: ObserveInsight,
     observeLatestInsight: ObserveLatestInsight,
     private val generateWeeklyInsight: GenerateWeeklyInsight,
+    private val aiAvailability: AiAvailability,
 ) : ViewModel() {
 
     private val selectedRange = MutableStateFlow(InsightRange.LAST_7_DAYS)
     private val generationState = MutableStateFlow<GenerationState>(GenerationState.Idle)
+    private val aiStatus = MutableStateFlow(OnDeviceAiStatus.UNAVAILABLE)
+
+    init {
+        viewModelScope.launch {
+            aiStatus.value = runCatching { aiAvailability.status() }
+                .getOrDefault(OnDeviceAiStatus.UNAVAILABLE)
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val overviewFlow = selectedRange.flatMapLatest { range -> observeInsight(range) }
@@ -40,12 +51,14 @@ class InsightsViewModel @Inject constructor(
         overviewFlow,
         observeLatestInsight(),
         generationState,
-    ) { range, overview, latest, gen ->
+        aiStatus,
+    ) { range, overview, latest, gen, status ->
         InsightsUiState.Success(
             selectedRange = range,
             overview = overview,
             latestInsight = latest,
             generation = gen,
+            aiStatus = status,
         ) as InsightsUiState
     }.catch { emit(InsightsUiState.Error) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState.Loading)
@@ -69,9 +82,7 @@ class InsightsViewModel @Inject constructor(
                             GenerationState.NotEnoughData(result.daysLogged, result.required)
                     }
                 }
-                .onFailure {
-                    generationState.value = GenerationState.Failed
-                }
+                .onFailure { generationState.value = GenerationState.Failed }
         }
     }
 }

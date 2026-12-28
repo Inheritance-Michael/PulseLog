@@ -1,7 +1,7 @@
 package com.example.pulselog.widget
 
 import com.example.pulselog.core.domain.usecase.GetWidgetState
-import com.example.pulselog.core.domain.usecase.LogHabit
+import com.example.pulselog.core.domain.usecase.ToggleHabit
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -10,5 +10,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
     fun getWidgetState(): GetWidgetState
-    fun logHabit(): LogHabit
+    fun toggleHabit(): ToggleHabit
 }

@@ -5,7 +5,9 @@ plugins {
 android {
     namespace = "com.example.pulselog.core.ai"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -20,7 +22,12 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:domain"))
     implementation(project(":core:model"))
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.javax.inject)
+
+    testImplementation(libs.junit)
 }

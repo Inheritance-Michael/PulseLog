@@ -1,5 +1,6 @@
 package com.example.pulselog.feature.insights.state
 
+import com.example.pulselog.core.domain.repository.OnDeviceAiStatus
 import com.example.pulselog.core.model.insight.InsightRange
 import com.example.pulselog.core.model.insight.InsightsOverview
 import com.example.pulselog.core.model.insight.WeeklyInsight
@@ -19,6 +20,7 @@ sealed interface InsightsUiState {
         val overview: InsightsOverview,
         val latestInsight: WeeklyInsight? = null,
         val generation: GenerationState = GenerationState.Idle,
+        val aiStatus: OnDeviceAiStatus = OnDeviceAiStatus.UNAVAILABLE,
     ) : InsightsUiState
 }
 

@@ -30,3 +30,8 @@ One-line record of judgment calls and repo-vs-doc resolutions made during the UI
 - **Offline startup-runtime alignment**: Forced `androidx.startup:startup-runtime:1.1.1` in `:app` (cached offline; `work-runtime-ktx:2.7.1` requested `1.0.0`).
 - **Merged manifest privacy check**: Confirmed `android.permission.INTERNET` is absent and `android:allowBackup="false"` is set. WorkManager transitively adds `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, and `FOREGROUND_SERVICE`.
 - **README refreshed**: Updated `README.md` with Apache-2.0 badge, `:core:domain`, implemented screens, widget, platform adapters, and `docs/DECISIONS.md` pointer.
+- **Visual redesign override**: Switched `PulseLogTheme` from Material 3 dynamic wallpaper colors to the exact dark-teal/mint palette (with a matching light theme) from the 9 uploaded mockups per the user's explicit request.
+- **Honest UI preserved**: Removed/omitted mockup claims that aren't true in code (SQLCipher encryption, Room v2.4/v4, Android 15 integration label, PRD v2.4 label, Clear Compose Canvas Cache button).
+- **core:ai merged**: Brought `engine/`, `insight/`, `functions/PulseLogActions.kt`, and `app/di/AiModule.kt` from `origin/feature/core-ai-genai`, replaced temporary `RuleBasedInsightGenerator`, and added `AiAvailability` / `OnDeviceAiStatus` in `:core:domain` so Insights and Settings show live AICore status.
+- **AppFunctions compiler deferred**: `androidx.appfunctions:appfunctions-compiler:1.0.0` is not cached offline; `PulseLogActions` is merged and ready once online sync fetches the compiler plugin.
+- **Widget rings/bars**: Rendered crisp progress ring (2x2) and bar (4x2) bitmaps via `android.graphics.Canvas` inside `PulseLogWidget`, with `ToggleHabitAction` for one-tap toggling directly on the home screen.

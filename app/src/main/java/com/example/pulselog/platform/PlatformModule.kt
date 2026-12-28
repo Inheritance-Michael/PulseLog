@@ -1,6 +1,5 @@
 package com.example.pulselog.platform
 
-import com.example.pulselog.core.domain.repository.InsightGenerator
 import com.example.pulselog.core.domain.repository.ReminderScheduler
 import com.example.pulselog.core.domain.repository.SnapshotScheduler
 import com.example.pulselog.core.domain.repository.WidgetRefresher
@@ -26,8 +25,5 @@ abstract class PlatformModule {
     @Binds
     @Singleton
     abstract fun bindWidgetRefresher(impl: GlanceWidgetRefresher): WidgetRefresher
-
-    @Binds
-    @Singleton
-    abstract fun bindInsightGenerator(impl: RuleBasedInsightGenerator): InsightGenerator
 }
+

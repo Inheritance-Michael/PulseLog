@@ -1,6 +1,8 @@
 package com.example.pulselog.feature.journal.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,19 +21,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,10 +44,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,14 +59,20 @@ import com.example.pulselog.core.model.journal.JournalDaySummary
 import com.example.pulselog.core.model.journal.JournalEntry
 import com.example.pulselog.core.model.journal.MoodScore
 import com.example.pulselog.core.ui.PulseIcons
+import com.example.pulselog.core.ui.accentColor
+import com.example.pulselog.core.ui.component.PulseBadge
+import com.example.pulselog.core.ui.component.PulseCard
+import com.example.pulselog.core.ui.component.PulseIconBadge
 import com.example.pulselog.core.ui.iconRes
 import com.example.pulselog.core.ui.label
+import com.example.pulselog.core.ui.theme.PulseTheme
 import com.example.pulselog.feature.journal.R
 import com.example.pulselog.feature.journal.state.JournalEvent
 import com.example.pulselog.feature.journal.state.JournalUiState
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -89,7 +99,11 @@ internal fun JournalScreen(
     onEvent: (JournalEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.fillMaxSize()) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         when (uiState) {
             JournalUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             JournalUiState.Error -> Text(
@@ -107,70 +121,110 @@ private fun JournalContent(
     state: JournalUiState.Success,
     onEvent: (JournalEvent) -> Unit,
 ) {
+    val tokens = PulseTheme.tokens
     var showTagDialog by remember { mutableStateOf(false) }
     var entryToDelete by remember { mutableStateOf<JournalEntry?>(null) }
+    val timeLabel = remember {
+        "Today, ${LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))}"
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Search + Heatmap toggle
+        // Rounded pill search bar
         item {
-            Row(
+            OutlinedTextField(
+                value = state.searchText,
+                onValueChange = { onEvent(JournalEvent.SearchChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedTextField(
-                    value = state.searchText,
-                    onValueChange = { onEvent(JournalEvent.SearchChanged(it)) },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    placeholder = { Text(stringResource(R.string.journal_search_hint)) },
-                    leadingIcon = { Icon(painterResource(PulseIcons.Search), contentDescription = null) },
-                )
-                IconButton(onClick = { onEvent(JournalEvent.ToggleHeatmap) }) {
+                singleLine = true,
+                shape = CircleShape,
+                placeholder = { Text(stringResource(R.string.journal_search_hint)) },
+                leadingIcon = {
                     Icon(
-                        painter = painterResource(PulseIcons.Calendar),
-                        contentDescription = stringResource(R.string.journal_heatmap_toggle),
-                        tint = if (state.showHeatmap) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        painterResource(PulseIcons.Search),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-            }
+                },
+                trailingIcon = {
+                    IconButton(onClick = { onEvent(JournalEvent.ToggleHeatmap) }) {
+                        Icon(
+                            painter = painterResource(PulseIcons.Calendar),
+                            contentDescription = stringResource(R.string.journal_heatmap_toggle),
+                            tint = if (state.showHeatmap) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                    unfocusedBorderColor = tokens.cardBorder,
+                ),
+            )
         }
 
-        // Mood filter chips
+        // Mood filter pills with colored dots
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
-                    FilterChip(
-                        selected = state.selectedMood == null,
+                    val sel = state.selectedMood == null
+                    Surface(
                         onClick = { onEvent(JournalEvent.MoodFilterSelected(null)) },
-                        label = { Text(stringResource(R.string.journal_filter_all, state.totalCount)) },
-                    )
+                        shape = CircleShape,
+                        color = if (sel) tokens.deepTeal else MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(
+                            1.dp,
+                            if (sel) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) else tokens.cardBorder,
+                        ),
+                    ) {
+                        Text(
+                            text = "All (${state.totalCount})",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (sel) tokens.mint else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        )
+                    }
                 }
                 items(MoodScore.entries.reversed()) { mood ->
-                    FilterChip(
-                        selected = state.selectedMood == mood,
-                        onClick = {
-                            onEvent(
-                                JournalEvent.MoodFilterSelected(
-                                    if (state.selectedMood == mood) null else mood,
-                                ),
+                    val sel = state.selectedMood == mood
+                    val moodColor = mood.accentColor()
+                    Surface(
+                        onClick = { onEvent(JournalEvent.MoodFilterSelected(if (sel) null else mood)) },
+                        shape = CircleShape,
+                        color = if (sel) tokens.deepTeal else MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(
+                            1.dp,
+                            if (sel) moodColor.copy(alpha = 0.7f) else tokens.cardBorder,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(moodColor),
                             )
-                        },
-                        label = { Text(mood.label()) },
-                    )
+                            Text(
+                                text = mood.label(),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (sel) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        // Optional calendar heatmap
         if (state.showHeatmap) {
             item {
                 JournalMonthHeatmap(
@@ -202,112 +256,249 @@ private fun JournalContent(
             }
         }
 
-        // Composer card
+        // Composer card matching Image 7
         item {
-            Card(Modifier.fillMaxWidth()) {
+            PulseCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    Modifier.padding(16.dp),
+                    modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
-                        Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(
-                                if (state.editingEntry != null) R.string.journal_composer_editing
-                                else R.string.journal_composer_title,
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(PulseIcons.Journal),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(19.dp),
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (state.editingEntry != null) R.string.journal_composer_editing
+                                    else R.string.journal_composer_title,
+                                ),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
                         if (state.editingEntry != null) {
                             TextButton(onClick = { onEvent(JournalEvent.CancelEdit) }) {
                                 Text(stringResource(R.string.journal_cancel_edit))
                             }
-                        }
-                    }
-
-                    // 5-option mood selector
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        MoodScore.entries.forEach { mood ->
-                            val selected = state.composerMood == mood
-                            Column(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(
-                                        if (selected) MaterialTheme.colorScheme.primaryContainer
-                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                                    )
-                                    .clickable { onEvent(JournalEvent.ComposerMoodSelected(mood)) }
-                                    .padding(horizontal = 8.dp, vertical = 8.dp)
-                                    .weight(1f),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Icon(
-                                    painter = painterResource(mood.iconRes()),
-                                    contentDescription = mood.label(),
-                                    tint = if (selected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    mood.label(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = state.composerText,
-                        onValueChange = { onEvent(JournalEvent.ComposerTextChanged(it)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 3,
-                        maxLines = 6,
-                        placeholder = { Text(stringResource(R.string.journal_composer_hint)) },
-                        isError = state.contentError != null,
-                        supportingText = {
-                            val message = when (state.contentError) {
-                                ContentError.BLANK -> stringResource(R.string.journal_error_blank)
-                                ContentError.TOO_LONG -> stringResource(R.string.journal_error_too_long, state.maxChars)
-                                null -> "${state.charCount} / ${state.maxChars}"
-                            }
-                            Text(message)
-                        },
-                    )
-
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        state.composerTags.forEach { tag ->
-                            InputChip(
-                                selected = true,
-                                onClick = { onEvent(JournalEvent.RemoveTag(tag)) },
-                                label = { Text("#$tag") },
+                        } else {
+                            PulseBadge(
+                                text = timeLabel,
+                                containerColor = tokens.pillSurface,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        AssistChip(
-                            onClick = { showTagDialog = true },
-                            label = { Text(stringResource(R.string.journal_add_tag)) },
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            "Current Pulse",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            state.composerMood.label(),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = state.composerMood.accentColor(),
                         )
                     }
 
+                    // Recessed 5-mood selector well
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = tokens.recessedSurface,
+                        border = BorderStroke(1.dp, tokens.cardBorder),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            MoodScore.entries.forEach { mood ->
+                                val selected = state.composerMood == mood
+                                val moodColor = mood.accentColor()
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(
+                                            if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
+                                            else Color.Transparent,
+                                        )
+                                        .then(
+                                            if (selected) Modifier.border(1.dp, moodColor.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                                            else Modifier,
+                                        )
+                                        .clickable { onEvent(JournalEvent.ComposerMoodSelected(mood)) }
+                                        .padding(vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .background(if (selected) moodColor.copy(alpha = 0.18f) else Color.Transparent),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(mood.iconRes()),
+                                            contentDescription = mood.label(),
+                                            tint = if (selected) moodColor else moodColor.copy(alpha = 0.72f),
+                                            modifier = Modifier.size(24.dp),
+                                        )
+                                    }
+                                    Text(
+                                        text = mood.label(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) moodColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Recessed reflection editor box
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = tokens.recessedSurface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (state.contentError != null) MaterialTheme.colorScheme.error else tokens.cardBorder,
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(bottom = 10.dp)) {
+                            OutlinedTextField(
+                                value = state.composerText,
+                                onValueChange = { onEvent(JournalEvent.ComposerTextChanged(it)) },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 3,
+                                maxLines = 6,
+                                placeholder = { Text(stringResource(R.string.journal_composer_hint)) },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedBorderColor = Color.Transparent,
+                                    unfocusedBorderColor = Color.Transparent,
+                                ),
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(PulseIcons.Lock),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                    Text(
+                                        text = when (state.contentError) {
+                                            ContentError.BLANK -> stringResource(R.string.journal_error_blank)
+                                            ContentError.TOO_LONG -> stringResource(R.string.journal_error_too_long, state.maxChars)
+                                            null -> "Room DB on-device"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (state.contentError != null) MaterialTheme.colorScheme.error
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    text = "${state.charCount} / ${state.maxChars}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+
+                    // Tags row
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "Tags:",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        state.composerTags.forEach { tag ->
+                            Surface(
+                                onClick = { onEvent(JournalEvent.RemoveTag(tag)) },
+                                shape = CircleShape,
+                                color = tokens.pillSurface,
+                                border = BorderStroke(1.dp, tokens.cardBorder),
+                            ) {
+                                Text(
+                                    text = "#$tag ×",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                )
+                            }
+                        }
+                        Surface(
+                            onClick = { showTagDialog = true },
+                            shape = CircleShape,
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, tokens.cardBorder),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.journal_add_tag),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            )
+                        }
+                    }
+
+                    // Mint Save button
                     Button(
                         onClick = { onEvent(JournalEvent.SaveEntry) },
                         enabled = !state.isSaving,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        shape = CircleShape,
                     ) {
-                        Text(stringResource(R.string.journal_save_entry))
+                        Icon(
+                            painter = painterResource(PulseIcons.Save),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(18.dp),
+                        )
+                        Text(
+                            stringResource(R.string.journal_save_entry),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
                 }
             }
@@ -315,20 +506,48 @@ private fun JournalContent(
 
         // Feed header
         item {
-            Text(
-                stringResource(R.string.journal_recent_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(PulseIcons.Refresh),
+                        contentDescription = null,
+                        tint = tokens.sky,
+                        modifier = Modifier.size(17.dp),
+                    )
+                    Text(
+                        stringResource(R.string.journal_recent_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Text(
+                    "100% offline",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         if (state.entries.isEmpty()) {
             item {
-                Text(
-                    stringResource(R.string.journal_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 24.dp),
-                )
+                PulseCard(Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.journal_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(24.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         } else {
             items(state.entries, key = { it.id }) { entry ->
@@ -411,55 +630,88 @@ private fun JournalEntryCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val formatter = remember { DateTimeFormatter.ofPattern("MMM d · HH:mm", Locale.getDefault()) }
+    val tokens = PulseTheme.tokens
+    val moodColor = entry.mood.accentColor()
+    val formatter = remember { DateTimeFormatter.ofPattern("EEE, MMM d · h:mm a", Locale.getDefault()) }
     val dateText = remember(entry.createdAt) {
         entry.createdAt.atZone(ZoneId.systemDefault()).format(formatter)
     }
     val ageText = remember(entry.createdAt) { relativeAge(entry.createdAt) }
 
-    Card(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
+    PulseCard(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
         Column(
-            Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        painter = painterResource(entry.mood.iconRes()),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                    PulseIconBadge(
+                        iconRes = entry.mood.iconRes(),
+                        tint = moodColor,
+                        size = 34.dp,
+                        iconSize = 19.dp,
                     )
-                    Column {
-                        Text(entry.mood.label(), style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "$dateText · $ageText",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Text(
+                        entry.mood.label(),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = moodColor,
+                    )
+                }
+                Text(
+                    dateText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(entry.content, style = MaterialTheme.typography.bodyLarge)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    entry.tags.forEach { tag ->
+                        Surface(
+                            shape = CircleShape,
+                            color = tokens.pillSurface,
+                            border = BorderStroke(1.dp, tokens.cardBorder),
+                        ) {
+                            Text(
+                                "#$tag",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            )
+                        }
                     }
                 }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        painter = painterResource(PulseIcons.Delete),
-                        contentDescription = stringResource(R.string.journal_delete_cd),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        ageText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-            }
-            Text(entry.content, style = MaterialTheme.typography.bodyMedium)
-            if (entry.tags.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    entry.tags.forEach { tag ->
-                        Text(
-                            "#$tag",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                    IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            painter = painterResource(PulseIcons.Delete),
+                            contentDescription = stringResource(R.string.journal_delete_cd),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
@@ -477,18 +729,19 @@ private fun JournalMonthHeatmap(
     onNextMonth: () -> Unit,
     onSelectDay: (LocalDate) -> Unit,
 ) {
+    val tokens = PulseTheme.tokens
     val map = remember(summaries) { summaries.associateBy { it.date } }
     val monthLabel = remember(month) {
         month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()))
     }
     val summaryText = stringResource(R.string.journal_heatmap_summary, summaries.size)
 
-    Card(
+    PulseCard(
         Modifier
             .fillMaxWidth()
             .semantics { contentDescription = summaryText },
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -497,7 +750,7 @@ private fun JournalMonthHeatmap(
                 IconButton(onClick = onPrevMonth) {
                     Icon(painterResource(PulseIcons.ArrowBack), contentDescription = "Previous month")
                 }
-                Text(monthLabel, style = MaterialTheme.typography.titleSmall)
+                Text(monthLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onNextMonth) {
                     Icon(painterResource(PulseIcons.ArrowForward), contentDescription = "Next month")
                 }
@@ -517,15 +770,15 @@ private fun JournalMonthHeatmap(
                             val entry = map[date]
                             val bg = when {
                                 selectedDay == date -> MaterialTheme.colorScheme.primary
-                                entry == null -> MaterialTheme.colorScheme.surfaceVariant
-                                entry.averageMood >= 4.0 -> MaterialTheme.colorScheme.primaryContainer
-                                entry.averageMood >= 3.0 -> MaterialTheme.colorScheme.secondaryContainer
-                                else -> MaterialTheme.colorScheme.tertiaryContainer
+                                entry == null -> tokens.recessedSurface
+                                entry.averageMood >= 4.0 -> tokens.mint.copy(alpha = 0.72f)
+                                entry.averageMood >= 3.0 -> tokens.amber.copy(alpha = 0.65f)
+                                else -> tokens.coral.copy(alpha = 0.6f)
                             }
-                            val fg = if (selectedDay == date) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
+                            val fg = when {
+                                selectedDay == date -> MaterialTheme.colorScheme.onPrimary
+                                entry != null -> Color(0xFF0A1412)
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
                             Box(
                                 modifier = Modifier

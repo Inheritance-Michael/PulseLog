@@ -2,6 +2,8 @@ package com.example.pulselog.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pulselog.core.domain.repository.AiAvailability
+import com.example.pulselog.core.domain.repository.OnDeviceAiStatus
 import com.example.pulselog.core.domain.usecase.CreateSnapshot
 import com.example.pulselog.core.domain.usecase.Export
 import com.example.pulselog.core.domain.usecase.ObservePreferences
@@ -31,6 +33,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     observePreferences: ObservePreferences,
     observeStorageStats: ObserveStorageStats,
+    private val aiAvailability: AiAvailability,
     private val updatePreferences: UpdatePreferences,
     private val updateAutoSnapshot: UpdateAutoSnapshot,
     private val createSnapshot: CreateSnapshot,
@@ -40,18 +43,28 @@ class SettingsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val isBusy = MutableStateFlow(false)
+    private val aiStatus = MutableStateFlow(OnDeviceAiStatus.UNAVAILABLE)
 
     private val _effects = Channel<SettingsEffect>(Channel.BUFFERED)
     val effects: Flow<SettingsEffect> = _effects.receiveAsFlow()
 
+    init {
+        viewModelScope.launch {
+            aiStatus.value = runCatching { aiAvailability.status() }
+                .getOrDefault(OnDeviceAiStatus.UNAVAILABLE)
+        }
+    }
+
     val uiState: StateFlow<SettingsUiState> = combine(
         observePreferences(),
         observeStorageStats(),
+        aiStatus,
         isBusy,
-    ) { prefs, stats, busy ->
+    ) { prefs, stats, status, busy ->
         SettingsUiState.Ready(
             preferences = prefs,
             storage = stats,
+            aiStatus = status,
             isBusy = busy,
         ) as SettingsUiState
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState.Loading)
