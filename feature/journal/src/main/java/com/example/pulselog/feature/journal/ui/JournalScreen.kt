@@ -79,6 +79,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
+@Suppress("ParamsComparedByRef")
 @Composable
 fun JournalRoute(
     onBackClick: () -> Unit,
