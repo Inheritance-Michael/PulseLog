@@ -27,7 +27,11 @@ dependencies {
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.javax.inject)
+    implementation(libs.javax.inject) // @Inject on PulseLogActions; Hilt wiring lives in :app
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }

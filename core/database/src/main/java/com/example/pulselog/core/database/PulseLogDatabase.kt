@@ -30,7 +30,9 @@ abstract class PulseLogDatabase : RoomDatabase() {
     abstract fun weeklyInsightDao(): WeeklyInsightDao
 
     companion object{
-        const val DB_VERSION = 1   // @Database(version = DB_VERSION, ...) and the restore check both use it
+        // @Database(version = DB_VERSION, ...) and the restore check both use it.
+        // Version 1 is the baseline schema (schemas/.../1.json); bump it and add an AutoMigration for changes.
+        const val DB_VERSION = 1
         const val DB_NAME = "pulselog.db"
     }
 }

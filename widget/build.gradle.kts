@@ -7,7 +7,9 @@ plugins {
 android {
     namespace = "com.example.pulselog.widget"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {

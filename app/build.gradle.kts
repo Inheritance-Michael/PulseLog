@@ -9,7 +9,9 @@ plugins {
 android {
     namespace = "com.example.pulselog"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -80,12 +82,6 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:database"))
     implementation(project(":core:ai"))
-    implementation(project(":core:ui"))
-    implementation(project(":feature:dashboard"))
-    implementation(project(":feature:journal"))
-    implementation(project(":feature:insights"))
-    implementation(project(":widget"))
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.datastore.preferences)
     implementation(platform(libs.androidx.compose.bom))
@@ -101,6 +97,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
+    implementation(libs.androidx.appfunctions)
+    ksp(libs.androidx.appfunctions.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
