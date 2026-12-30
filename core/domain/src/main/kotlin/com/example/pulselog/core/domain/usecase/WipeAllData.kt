@@ -5,6 +5,7 @@ import com.example.pulselog.core.domain.repository.HabitRepository
 import com.example.pulselog.core.domain.repository.PreferencesRepository
 import com.example.pulselog.core.domain.repository.ReminderScheduler
 import com.example.pulselog.core.domain.repository.SnapshotScheduler
+import com.example.pulselog.core.domain.repository.WidgetRefresher
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -14,6 +15,7 @@ class WipeAllData @Inject constructor(
     private val prefs: PreferencesRepository,
     private val reminders: ReminderScheduler,
     private val snapshots: SnapshotScheduler,
+    private val widgetRefresher: WidgetRefresher,
 ) {
     suspend operator fun invoke() {
         // Order matters: collect IDs and stop OS jobs BEFORE the data they point at disappears
@@ -21,5 +23,6 @@ class WipeAllData @Inject constructor(
         snapshots.apply(enabled = false, minuteOfDay = 0)
         backup.wipeAll()
         prefs.reset()
+        widgetRefresher.refresh()
     }
 }

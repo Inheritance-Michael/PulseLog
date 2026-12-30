@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -61,6 +62,18 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        // Offline cache alignment: 2.11.1 artifacts for service/livedata are unavailable offline.
+        force(
+            "androidx.lifecycle:lifecycle-service:2.10.0",
+            "androidx.lifecycle:lifecycle-livedata:2.10.0",
+            "androidx.startup:startup-runtime:1.1.1",
+        )
     }
 }
 
@@ -78,8 +91,11 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.hilt.android)
+    implementation(libs.androidx.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.appfunctions)
     ksp(libs.androidx.appfunctions.compiler)

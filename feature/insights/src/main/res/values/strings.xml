@@ -1,0 +1,33 @@
+<resources>
+    <string name="insights_title">Weekly Analytics</string>
+    <string name="insights_range_7">Last 7 days</string>
+    <string name="insights_range_30">30 days</string>
+    <string name="insights_range_90">Quarterly</string>
+    <string name="insights_range_all">All time</string>
+    <string name="insights_synthesis_title">Weekly Synthesis</string>
+    <string name="insights_source_ai">Gemini Nano</string>
+    <string name="insights_source_fallback">Smart summary</string>
+    <string name="insights_offline_badge">100% offline</string>
+    <string name="insights_trends_title">Key trends</string>
+    <string name="insights_actions_title">Next steps</string>
+    <string name="insights_regenerate">Regenerate</string>
+    <string name="insights_share">Share</string>
+    <string name="insights_no_reflection">Generate your first on-device weekly reflection once you have at least 3 days of check-ins.</string>
+    <string name="insights_needs_data">Needs %1$d days of check-ins (%2$d logged so far).</string>
+    <string name="insights_failed">Could not generate a reflection right now.</string>
+    <string name="insights_matrix_title">Consistency Matrix</string>
+    <string name="insights_matrix_less">Less</string>
+    <string name="insights_matrix_more">More</string>
+    <string name="insights_matrix_summary">Consistency matrix: %1$d active days out of %2$d days in range.</string>
+    <string name="insights_stat_streak">Current streak</string>
+    <string name="insights_stat_completion">Completion</string>
+    <string name="insights_stat_logs">Total logs</string>
+    <string name="insights_adherence_title">%1$s adherence</string>
+    <string name="insights_no_habits">Create habits to track adherence over time.</string>
+    <string name="insights_correlation_title">Mood-to-habit correlation</string>
+    <string name="insights_correlation_empty">Log more check-ins alongside daily reflections (5+ days per habit) to unlock mood correlations.</string>
+    <string name="insights_correlation_lift">On days with %1$s completed, you were %2$.1fx more likely to log Excellent.</string>
+    <string name="insights_privacy_title">Processed 100% on this device</string>
+    <string name="insights_privacy_body">All analytics, correlations, and summaries run locally. PulseLog declares no INTERNET permission.</string>
+    <string name="insights_error">Something went wrong loading insights.</string>
+</resources>

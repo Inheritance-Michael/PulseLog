@@ -4,7 +4,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
-import com.example.pulselog.feature.dashboard.ui.DashboardRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -15,13 +14,15 @@ fun NavController.navigateToDashboard(navOptions: NavOptions? = null) {
 }
 
 fun NavGraphBuilder.dashboardScreen(
-    onNavigateToJournal: () -> Unit,
-    onNavigateToInsights: () -> Unit
+    onNewHabit: () -> Unit,
+    onEditHabit: (String) -> Unit = {},
+    onOpenInsights: () -> Unit,
 ) {
     composable<DashboardRoute> {
         DashboardRoute(
-            onNavigateToJournal = onNavigateToJournal,
-            onNavigateToInsights = onNavigateToInsights
+            onNewHabit = onNewHabit,
+            onEditHabit = onEditHabit,
+            onOpenInsights = onOpenInsights,
         )
     }
 }

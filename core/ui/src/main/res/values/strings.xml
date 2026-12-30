@@ -1,0 +1,24 @@
+<resources>
+    <string name="profile_sheet_title">Your profile</string>
+    <string name="profile_name_label">Display name</string>
+    <string name="profile_name_placeholder">Optional</string>
+    <string name="profile_name_counter">%1$d/%2$d</string>
+    <string name="profile_avatar_grid_title">Choose an avatar</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_settings_and_backup">Settings and backup</string>
+    <string name="profile_archived_habits">Archived habits</string>
+    <string name="avatar_selected_cd">%1$s, selected</string>
+    <string name="first_run_title">Day 1: Clean slate</string>
+    <string name="first_run_subtitle">Build steady momentum locally. Start with a custom habit or adopt a blueprint below.</string>
+    <string name="first_run_cta">Create your first habit</string>
+    <string name="starter_blueprints_title">Starter blueprints</string>
+    <string name="blueprint_add">Add</string>
+    <string name="nothing_scheduled_today">Nothing scheduled today.</string>
+    <string name="empty_create_habit">Create a habit</string>
+    <string name="habit_mark_done_cd">Mark %1$s as done</string>
+    <string name="habit_mark_not_done_cd">Mark %1$s as not done</string>
+    <string name="habit_decrease_cd">Decrease %1$s progress</string>
+    <string name="habit_increase_cd">Increase %1$s progress</string>
+    <string name="habit_move_up_cd">Move %1$s up</string>
+    <string name="habit_move_down_cd">Move %1$s down</string>
+</resources>
